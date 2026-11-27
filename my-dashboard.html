@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Start</title>
+  <meta name="description" content="A personal start page with Palmer weather, Utah sports, markets, and top news.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,560&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1b1524;
+      --muted: #6b6175;
+      --line: #e6dfd4;
+      --paper: #f3ede3;
+      --card: #fffdf9;
+      --header: #2a1148;
+      --header-2: #4b1d7a;
+      --gold: #e8c872;
+      --accent: #6b2cad;
+      --win: #1b7a45;
+      --loss: #b4232c;
+      --live: #c0392b;
+      --shadow: 0 1px 2px rgba(43, 24, 16, .05), 0 8px 24px rgba(43, 24, 16, .06);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Source Sans 3", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 420px at 10% -10%, rgba(107, 44, 173, .08), transparent 50%),
+        var(--paper);
+      min-height: 100vh;
+    }
+    a { color: inherit; }
+    .site-header {
+      background: linear-gradient(115deg, var(--header) 0%, var(--header-2) 55%, #6a2e9a 100%);
+      color: #fff;
+      padding: 22px 0 18px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .wrap {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+    .header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .wordmark {
+      font-family: Fraunces, Georgia, serif;
+      font-size: clamp(32px, 5vw, 44px);
+      font-weight: 650;
+      line-height: 1;
+      letter-spacing: -.03em;
+      margin: 0;
+    }
+    .wordmark em {
+      font-style: italic;
+      font-weight: 560;
+      color: var(--gold);
+      margin-right: .12em;
+    }
+    .greeting {
+      margin: 8px 0 0;
+      color: rgba(255,255,255,.82);
+      font-size: 15px;
+    }
+    .header-date {
+      text-align: right;
+      margin-left: auto;
+    }
+    .header-date .dow {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 22px;
+      font-weight: 650;
+      line-height: 1.15;
+    }
+    .header-date .tz {
+      display: block;
+      margin-top: 4px;
+      color: rgba(255,255,255,.7);
+      font-size: 13px;
+    }
+    .ticker-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .ticker-wrap .wrap { width: 100%; max-width: none; }
+    main.wrap { padding: 22px 0 48px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 900px) {
+      .grid-top { grid-template-columns: 340px 1fr; align-items: start; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .card-hd {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .card-hd h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .card-hd .sub {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .card-body { padding: 16px; }
+    .status {
+      padding: 18px 4px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .status.error { color: #8a2a2a; }
+
+    /* Weather */
+    .now {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .wx-icon { flex: 0 0 auto; width: 64px; height: 64px; }
+    .temp-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .temp-f {
+      font-family: Fraunces, Georgia, serif;
+      font-size: 64px;
+      font-weight: 650;
+      letter-spacing: -.04em;
+      line-height: .9;
+    }
+    .temp-c { color: var(--muted); font-size: 18px; font-weight: 600; }
+    .wx-desc { margin: 6px 0 0; font-size: 16px; font-weight: 600; }
+    .wx-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .today-hl {
+      display: flex;
+      gap: 16px;
+      padding: 10px 0 14px;
+      border-top: 1px solid var(--line);
+      font-size: 14px;
+    }
+    .today-hl b { font-weight: 700; }
+    .unit { color: var(--muted); font-weight: 500; font-size: 12px; }
+    .forecast {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    .day {
+      text-align: center;
+      padding: 4px 2px;
+      min-width: 0;
+    }
+    .day .name { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+    .day svg { width: 28px; height: 28px; margin: 6px auto; display: block; }
+    .day .hi { font-weight: 700; font-size: 15px; }
+    .day .lo { color: var(--muted); font-size: 13px; }
+    .day .c { display: block; color: var(--muted); font-size: 11px; }
+
+    /* Sports */
+    .sports-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 700px) {
+      .sports-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .team {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      min-width: 0;
+      background: #fff;
+    }
+    .team-hd {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .team-hd img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+    .team-hd h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .record {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .game {
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .game:last-child { padding-bottom: 0; }
+    .lbl {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .lbl.live { color: var(--live); }
+    .pulse {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--live);
+      margin-right: 5px;
+      vertical-align: middle;
+      box-shadow: 0 0 0 0 rgba(192, 57, 43, .6);
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 6px rgba(192, 57, 43, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(192, 57, 43, 0); }
+    }
+    .result { font-weight: 700; }
+    .result.w { color: var(--win); }
+    .result.l { color: var(--loss); }
+    .game a {
+      text-decoration: none;
+      color: inherit;
+    }
+    .game a:hover .who { text-decoration: underline; }
+    .when { display: block; color: var(--muted); font-size: 12px; }
+
+    /* Markets */
+    .markets-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .markets-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1100px) {
+      .markets-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .chart-cell {
+      position: relative;
+      min-height: 200px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .chart-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .tradingview-widget-container,
+    .tradingview-widget-container__widget {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 200px;
+    }
+
+    /* News */
+    .headlines { list-style: none; margin: 0; padding: 0; }
+    .headlines li { border-top: 1px solid var(--line); }
+    .headlines li:first-child { border-top: 0; }
+    .headlines a {
+      display: block;
+      padding: 11px 16px;
+      text-decoration: none;
+    }
+    .headlines a:hover { background: #f8f3eb; }
+    .headlines .title {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .headlines .meta {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    footer {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    footer a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div>
+        <h1 class="wordmark"><em>my</em>start</h1>
+        <p class="greeting" id="greeting">Palmer, Alaska</p>
+      </div>
+      <div class="header-date">
+        <div class="dow" id="today-date"></div>
+        <span class="tz" id="today-time">Alaska time</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="ticker-wrap">
+    <div id="ticker"></div>
+  </div>
+
+  <main class="wrap">
+    <div class="grid grid-top">
+      <section class="card" id="weather-card">
+        <div class="card-hd">
+          <h2>Weather</h2>
+          <span class="sub">Palmer, Alaska</span>
+        </div>
+        <div class="card-body" id="weather"><div class="status">Loading weather…</div></div>
+      </section>
+
+      <section class="card" id="sports-card">
+        <div class="card-hd">
+          <h2>Sports</h2>
+          <span class="sub">Times in Alaska</span>
+        </div>
+        <div class="card-body">
+          <div class="sports-grid" id="sports">
+            <div class="status">Loading scores…</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid" style="margin-top:18px">
+      <section class="card" id="markets-card">
+        <div class="card-hd">
+          <h2>Markets</h2>
+          <span class="sub">Charts from TradingView</span>
+        </div>
+        <div class="card-body">
+          <div class="markets-grid" id="markets"></div>
+        </div>
+      </section>
+
+      <section class="card" id="news-card">
+        <div class="card-hd">
+          <h2>News</h2>
+          <span class="sub">BBC News</span>
+        </div>
+        <div id="news"><div class="status">Loading headlines…</div></div>
+      </section>
+    </div>
+
+    <footer>
+      Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
+      Scores from ESPN’s public site API.
+      Headlines from <a href="https://www.bbc.com/news" target="_blank" rel="noopener">BBC News</a>.
+      Market charts are TradingView embeds.
+      Game times are shown in Alaska time (America/Anchorage).
+    </footer>
+  </main>
+
+  <script>
+    // ---------------------------------------------------------------------------
+    // Edit this list to change the ticker tape and the market mini-charts.
+    // Each item needs a TradingView symbol and a short title.
+    // ---------------------------------------------------------------------------
+    const TICKERS = [
+      { symbol: "FOREXCOM:SPXUSD", title: "S&P 500" },
+      { symbol: "NASDAQ:IXIC",     title: "Nasdaq" },
+      { symbol: "FOREXCOM:DJI",    title: "Dow 30" },
+      { symbol: "BITSTAMP:BTCUSD", title: "Bitcoin" },
+      { symbol: "BITSTAMP:ETHUSD", title: "Ethereum" }
+    ];
+
+    const TZ = "America/Anchorage";
+    const PALMER = { lat: 61.60, lon: -149.11 };
+    const BBC_RSS = "https://feeds.bbci.co.uk/news/rss.xml";
+    const TEAMS = [
+      {
+        id: "26",
+        league: "basketball/nba",
+        name: "Utah Jazz",
+        logo: "https://a.espncdn.com/i/teamlogos/nba/500/utah.png"
+      },
+      {
+        id: "129764",
+        league: "hockey/nhl",
+        name: "Utah Mammoth",
+        logo: "https://a.espncdn.com/i/teamlogos/nhl/500/uta.png"
+      },
+      {
+        id: "254",
+        league: "football/college-football",
+        name: "Utah Utes",
+        logo: "https://a.espncdn.com/i/teamlogos/ncaa/500/254.png"
+      }
+    ];
+
+    const WX = {
+      0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast",
+      45: "Fog", 48: "Icy fog",
+      51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+      56: "Freezing drizzle", 57: "Heavy freezing drizzle",
+      61: "Light rain", 63: "Rain", 65: "Heavy rain",
+      66: "Freezing rain", 67: "Heavy freezing rain",
+      71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow grains",
+      80: "Light showers", 81: "Showers", 82: "Heavy showers",
+      85: "Snow showers", 86: "Heavy snow showers",
+      95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Heavy thunderstorm with hail"
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function toC(f) { return (f - 32) * 5 / 9; }
+    function fmtF(f) { return Math.round(f) + "°"; }
+    function fmtC(f) { return Math.round(toC(f)) + "°C"; }
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    function when(iso, opts) {
+      if (!iso) return "";
+      return new Intl.DateTimeFormat("en-US", Object.assign({
+        timeZone: TZ,
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short"
+      }, opts || {})).format(new Date(iso));
+    }
+    function compass(deg) {
+      const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+      return dirs[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16];
+    }
+    function wxIcon(code, size) {
+      const snow = code >= 71 && code <= 77 || code === 85 || code === 86;
+      const rain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
+      const storm = code >= 95;
+      const fog = code === 45 || code === 48;
+      const cloud = code >= 2;
+      const s = size || 64;
+      let paths = "";
+      if (storm) {
+        paths = '<circle cx="32" cy="26" r="12" fill="#c9d3df"/><ellipse cx="38" cy="30" rx="16" ry="11" fill="#aeb9c8"/><polygon points="30,36 24,54 33,45 28,62 44,40 34,46" fill="#e8c872"/>';
+      } else if (snow) {
+        paths = '<circle cx="32" cy="24" r="12" fill="#d7dee7"/><ellipse cx="38" cy="28" rx="16" ry="11" fill="#c5d0dc"/><g stroke="#7f93ab" stroke-width="2" stroke-linecap="round"><path d="M22 46 l8 8M30 46 l-8 8M26 44 v12"/><path d="M38 48 l8 8M46 48 l-8 8M42 46 v12"/></g>';
+      } else if (rain) {
+        paths = '<circle cx="32" cy="22" r="12" fill="#c9d3df"/><ellipse cx="38" cy="26" rx="16" ry="11" fill="#aeb9c8"/><g stroke="#4a7cb0" stroke-width="2.4" stroke-linecap="round"><path d="M24 42 v10M32 40 v12M40 42 v10"/></g>';
+      } else if (fog) {
+        paths = '<g stroke="#9aa3ad" stroke-width="3" stroke-linecap="round"><path d="M16 28h32M14 36h36M18 44h28"/></g>';
+      } else if (cloud) {
+        paths = '<circle cx="30" cy="30" r="13" fill="#d3dbe4"/><ellipse cx="38" cy="34" rx="16" ry="12" fill="#c0cad6"/>';
+      } else {
+        paths = '<circle cx="32" cy="32" r="14" fill="#e8c872"/><g stroke="#e8c872" stroke-width="3" stroke-linecap="round"><path d="M32 8v6M32 50v6M8 32h6M50 32h6M14 14l4 4M46 46l4 4M14 50l4-4M46 18l4-4"/></g>';
+      }
+      return '<svg class="wx-icon" width="'+s+'" height="'+s+'" viewBox="0 0 64 64" aria-hidden="true">'+paths+'</svg>';
+    }
+
+    function setHeader() {
+      const now = new Date();
+      const hour = Number(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hour12: false }).format(now));
+      const hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+      $("greeting").textContent = hello + ". Palmer, Alaska.";
+      $("today-date").textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone: TZ, weekday: "long", month: "long", day: "numeric"
+      }).format(now);
+      $("today-time").textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone: TZ, hour: "numeric", minute: "2-digit", timeZoneName: "short"
+      }).format(now);
+    }
+
+    async function loadWeather() {
+      const el = $("weather");
+      try {
+        const url = "https://api.open-meteo.com/v1/forecast"
+          + "?latitude=" + PALMER.lat
+          + "&longitude=" + PALMER.lon
+          + "&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,apparent_temperature"
+          + "&daily=weather_code,temperature_2m_max,temperature_2m_min"
+          + "&temperature_unit=fahrenheit&wind_speed_unit=kmh"
+          + "&timezone=" + encodeURIComponent(TZ)
+          + "&forecast_days=6";
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Weather request failed");
+        const d = await res.json();
+        const cur = d.current || {};
+        const daily = d.daily || {};
+        const code = cur.weather_code;
+        const f = cur.temperature_2m;
+        let html = '<div class="now">'
+          + wxIcon(code, 64)
+          + '<div><div class="temp-row"><span class="temp-f">' + esc(fmtF(f)) + 'F</span>'
+          + '<span class="temp-c">' + esc(fmtC(f)) + '</span></div>'
+          + '<p class="wx-desc">' + esc(WX[code] || "Conditions unavailable") + '</p>'
+          + '<div class="wx-meta">Feels like ' + esc(fmtF(cur.apparent_temperature)) + 'F'
+          + ' <span class="unit">' + esc(fmtC(cur.apparent_temperature)) + '</span>'
+          + ' · Wind ' + Math.round(cur.wind_speed_10m) + ' km/h ' + compass(cur.wind_direction_10m)
+          + ' · Humidity ' + Math.round(cur.relative_humidity_2m) + '%</div></div></div>';
+
+        if (daily.temperature_2m_max && daily.temperature_2m_max.length) {
+          const hi = daily.temperature_2m_max[0];
+          const lo = daily.temperature_2m_min[0];
+          html += '<div class="today-hl"><span>Today high <b>' + esc(fmtF(hi)) + 'F</b> <span class="unit">' + esc(fmtC(hi)) + '</span></span>'
+            + '<span>Low <b>' + esc(fmtF(lo)) + 'F</b> <span class="unit">' + esc(fmtC(lo)) + '</span></span></div>';
+          const days = [];
+          for (let i = 1; i < Math.min(6, daily.time.length); i++) {
+            const name = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(new Date(daily.time[i] + "T12:00:00"));
+            days.push('<div class="day"><div class="name">' + esc(name) + '</div>'
+              + wxIcon(daily.weather_code[i], 28)
+              + '<div class="hi">' + esc(fmtF(daily.temperature_2m_max[i])) + 'F</div>'
+              + '<div class="lo">' + esc(fmtF(daily.temperature_2m_min[i])) + 'F</div>'
+              + '<span class="c">' + esc(fmtC(daily.temperature_2m_max[i])) + ' / ' + esc(fmtC(daily.temperature_2m_min[i])) + '</span></div>');
+          }
+          html += '<div class="forecast">' + days.join("") + '</div>';
+        }
+        el.innerHTML = html;
+      } catch (err) {
+        el.innerHTML = '<div class="status error">Weather is unavailable right now.</div>';
+      }
+    }
+
+    function competitors(ev) {
+      const comp = (ev && ev.competitions && ev.competitions[0]) || ev || {};
+      return comp.competitors || [];
+    }
+    function eventStatus(ev) {
+      const comp = (ev && ev.competitions && ev.competitions[0]) || ev || {};
+      return (comp.status || ev.status || {}).type || {};
+    }
+    function gameLink(ev) {
+      const links = ev.links || (ev.competitions && ev.competitions[0] && ev.competitions[0].links) || [];
+      const web = links.find(l => (l.rel || []).includes("desktop") || (l.rel || []).includes("summary")) || links[0];
+      return web && web.href;
+    }
+    function splitTeam(ev, teamId) {
+      const list = competitors(ev);
+      const us = list.find(c => String(c.id || (c.team && c.team.id)) === String(teamId));
+      const them = list.find(c => c !== us);
+      return { us, them };
+    }
+    function scoreOf(c) {
+      if (!c) return "";
+      if (c.score && typeof c.score === "object") return c.score.displayValue || String(c.score.value ?? "");
+      return c.score == null ? "" : String(c.score);
+    }
+    function oppLabel(us, them) {
+      const name = (them && them.team && (them.team.shortDisplayName || them.team.nickname || them.team.abbreviation || them.team.displayName)) || "Opponent";
+      const home = us && us.homeAway === "home";
+      return (home ? "vs " : "at ") + name;
+    }
+    function renderGame(label, ev, teamId, live) {
+      if (!ev) return '<div class="game"><span class="lbl">' + esc(label) + '</span>No game to show.</div>';
+      const { us, them } = splitTeam(ev, teamId);
+      const typ = eventStatus(ev);
+      const usScore = scoreOf(us);
+      const themScore = scoreOf(them);
+      const href = gameLink(ev);
+      let line = esc(oppLabel(us, them));
+      let resultClass = "";
+      if (live) {
+        line = (usScore !== "" && themScore !== "" ? (esc(usScore) + "–" + esc(themScore) + " ") : "") + line;
+      } else if (usScore !== "" && themScore !== "") {
+        const win = us && us.winner === true;
+        const loss = us && us.winner === false;
+        resultClass = win ? "w" : loss ? "l" : "";
+        const letter = win ? "W" : loss ? "L" : "";
+        line = (letter ? letter + " " : "") + esc(usScore) + "–" + esc(themScore) + " " + line;
+      }
+      const detail = typ.shortDetail || typ.detail || "";
+      const time = ev.date ? when(ev.date) : "";
+      const sub = live ? (detail || time) : (typ.completed ? time : time || detail);
+      const inner = '<span class="lbl' + (live ? " live" : "") + '">'
+        + (live ? '<span class="pulse"></span>Live' : esc(label)) + '</span>'
+        + '<span class="result ' + resultClass + '"><span class="who">' + line + '</span></span>'
+        + (sub ? '<span class="when">' + esc(sub) + '</span>' : "");
+      return '<div class="game">' + (href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + inner + '</a>' : inner) + '</div>';
+    }
+
+    async function loadOneTeam(team) {
+      const base = "https://site.api.espn.com/apis/site/v2/sports/" + team.league;
+      let sched, board;
+      try {
+        const [sRes, bRes] = await Promise.all([
+          fetch(base + "/teams/" + team.id + "/schedule"),
+          fetch(base + "/scoreboard")
+        ]);
+        if (!sRes.ok) throw new Error("schedule");
+        sched = await sRes.json();
+        if (bRes.ok) board = await bRes.json();
+      } catch (err) {
+        return '<article class="team"><h3>' + esc(team.name) + '</h3><div class="status error">Scores are unavailable right now.</div></article>';
+      }
+      const info = sched.team || {};
+      const events = sched.events || [];
+      let last = null, next = null, live = null;
+      for (const ev of events) {
+        const typ = eventStatus(ev);
+        const state = typ.state;
+        if (typ.completed || state === "post") last = ev;
+        else if (state === "in") live = ev;
+        else if (!next && state !== "in") next = ev;
+      }
+      if (board && board.events) {
+        const match = board.events.find(ev => competitors(ev).some(c => String(c.id || (c.team && c.team.id)) === String(team.id)));
+        if (match && eventStatus(match).state === "in") live = match;
+      }
+      const record = info.recordSummary || "";
+      const standing = info.standingSummary || "";
+      const logo = info.logo || team.logo;
+      const club = info.clubhouse;
+      const title = club
+        ? '<a href="' + esc(club) + '" target="_blank" rel="noopener">' + esc(info.displayName || team.name) + '</a>'
+        : esc(info.displayName || team.name);
+      return '<article class="team"><div class="team-hd">'
+        + (logo ? '<img src="' + esc(logo) + '" alt="">' : "")
+        + '<div><h3>' + title + '</h3><p class="record">'
+        + esc([record, standing].filter(Boolean).join(" · ")) + '</p></div></div>'
+        + (live ? renderGame("Live", live, team.id, true) : "")
+        + renderGame("Last", last, team.id, false)
+        + renderGame("Next", next, team.id, false)
+        + '</article>';
+    }
+
+    async function loadSports() {
+      const el = $("sports");
+      const cards = await Promise.all(TEAMS.map(async team => {
+        try { return await loadOneTeam(team); }
+        catch (err) {
+          return '<article class="team"><h3>' + esc(team.name) + '</h3><div class="status error">Scores are unavailable right now.</div></article>';
+        }
+      }));
+      el.innerHTML = cards.join("");
+    }
+
+    function mountTradingView(container, src, config) {
+      const wrap = document.createElement("div");
+      wrap.className = "tradingview-widget-container";
+      const widget = document.createElement("div");
+      widget.className = "tradingview-widget-container__widget";
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = src;
+      script.async = true;
+      script.text = JSON.stringify(config);
+      wrap.append(widget, script);
+      container.appendChild(wrap);
+    }
+
+    function loadMarkets() {
+      const tape = $("ticker");
+      const grid = $("markets");
+      tape.innerHTML = "";
+      grid.innerHTML = "";
+      mountTradingView(tape, "https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js", {
+        symbols: TICKERS.map(t => ({ proName: t.symbol, title: t.title })),
+        showSymbolLogo: true,
+        colorTheme: "light",
+        isTransparent: false,
+        displayMode: "adaptive",
+        locale: "en"
+      });
+      TICKERS.forEach(t => {
+        const cell = document.createElement("div");
+        cell.className = "chart-cell";
+        cell.innerHTML = '<div class="chart-fallback">Loading ' + esc(t.title) + '…</div>';
+        mountTradingView(cell, "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js", {
+          symbol: t.symbol,
+          width: "100%",
+          height: "200",
+          locale: "en",
+          dateRange: "1M",
+          colorTheme: "light",
+          isTransparent: true,
+          autosize: true,
+          largeChartUrl: "",
+          chartOnly: false
+        });
+        grid.appendChild(cell);
+      });
+    }
+
+    function parseRss(xmlText) {
+      const doc = new DOMParser().parseFromString(xmlText, "text/xml");
+      if (doc.querySelector("parsererror")) throw new Error("bad rss");
+      return Array.from(doc.querySelectorAll("item")).map(item => ({
+        title: (item.querySelector("title") || {}).textContent || "",
+        link: (item.querySelector("link") || {}).textContent || "",
+        pubDate: (item.querySelector("pubDate") || {}).textContent || ""
+      }));
+    }
+
+    async function loadNews() {
+      const el = $("news");
+      let items = [];
+      try {
+        const url = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(BBC_RSS);
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.status === "ok" && data.items && data.items.length) {
+            items = data.items.map(i => ({ title: i.title, link: i.link, pubDate: i.pubDate }));
+          }
+        }
+      } catch (err) { /* try the fallback below */ }
+      if (!items.length) {
+        try {
+          const proxy = "https://corsproxy.io/?url=" + encodeURIComponent(BBC_RSS);
+          const res = await fetch(proxy);
+          if (!res.ok) throw new Error("proxy");
+          const text = await res.text();
+          items = parseRss(text);
+        } catch (err) {
+          el.innerHTML = '<div class="status error">Headlines are unavailable right now.</div>';
+          return;
+        }
+      }
+      const seen = new Set();
+      const list = [];
+      for (const item of items) {
+        const title = (item.title || "").trim();
+        const link = (item.link || "").trim();
+        if (!title || !link || seen.has(title)) continue;
+        if (/^watch:/i.test(title)) continue;
+        seen.add(title);
+        list.push(item);
+        if (list.length >= 10) break;
+      }
+      if (!list.length) {
+        el.innerHTML = '<div class="status error">Headlines are unavailable right now.</div>';
+        return;
+      }
+      el.innerHTML = '<ul class="headlines">' + list.map(item => {
+        let ago = "";
+        if (item.pubDate) {
+          const t = new Date(item.pubDate);
+          if (!Number.isNaN(t.getTime())) {
+            ago = new Intl.DateTimeFormat("en-US", {
+              timeZone: TZ, weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short"
+            }).format(t);
+          }
+        }
+        return '<li><a href="' + esc(item.link) + '" target="_blank" rel="noopener">'
+          + '<div class="title">' + esc(item.title) + '</div>'
+          + (ago ? '<div class="meta">BBC News · ' + esc(ago) + '</div>' : '<div class="meta">BBC News</div>')
+          + '</a></li>';
+      }).join("") + '</ul>';
+    }
+
+    setHeader();
+    loadMarkets();
+    loadWeather();
+    loadSports();
+    loadNews();
+    setInterval(setHeader, 30000);
+  </script>
+</body>
+</html>
