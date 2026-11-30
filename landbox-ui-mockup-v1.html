@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Landbox UI mockup v1 (throwaway)</title>
+<style>
+:root{
+  --bg:#14110e;
+  --panel:rgba(34,28,22,.88);
+  --panel2:rgba(26,22,18,.94);
+  --line:#4a3d30;
+  --text:#f3eadb;
+  --muted:#b3a48e;
+  --acc:#e0b15a;
+  --on:#6b4a22;
+  --st:env(safe-area-inset-top,0px);
+  --sb:env(safe-area-inset-bottom,0px);
+  --theme-bg-base:#231811;
+  --theme-text-primary:#F2E6C9;
+  --theme-text-secondary:#D9C49A;
+  --theme-border-default:#8A5A2B;
+  --theme-border-strong:#C9A55A;
+  --theme-font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font:13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;touch-action:manipulation}
+button.on,button[aria-pressed="true"]{background:var(--on);border-color:var(--acc)}
+button:disabled{opacity:.35}
+button small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
+#app{height:100%;height:100dvh;display:flex;flex-direction:column;padding:var(--st) 0 var(--sb);
+  overflow:hidden}
+
+/* —— header —— */
+#top{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 8px 4px;z-index:4}
+#nav{display:flex;gap:4px;flex:0 0 auto}
+#nav .tab{min-width:64px;padding:0 8px;font-family:Palatino,"Palatino Linotype",Georgia,serif;font-size:14px}
+#top .sp{flex:1;min-width:4px}
+#badge{min-height:44px;min-width:72px;padding:0 12px;border-radius:999px;
+  background:rgba(34,28,22,.78);border:1px solid var(--line);
+  font:600 13px Palatino,"Palatino Linotype",Georgia,serif;color:var(--acc)}
+#planet,#fitB,#gearB,#seaB{padding:0 8px}
+#planet{font-size:13px}
+#g-actions{display:flex;gap:4px;flex:0 0 auto;align-items:center}
+#nav{order:1}
+#badge{order:2}
+#top .sp{order:3}
+#g-actions{order:4}
+#gearB{order:5}
+@media (max-width:600px){
+  #top{flex-wrap:wrap;row-gap:4px}
+  #nav{order:1;flex:1 1 calc(100% - 52px)}
+  #gearB{order:2;margin-left:0}
+  #top .sp{display:none}
+  #badge{order:3;flex:0 0 auto}
+  #g-actions{order:4;flex:1 1 auto;justify-content:flex-end}
+  #planet .lbl{display:none}
+  #planet{min-width:44px;padding:0 8px}
+}
+
+/* —— info —— */
+#info{flex:0 0 auto;padding:0 10px 4px;font-size:11px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#info b{color:var(--text);font-weight:600}
+#info .c{opacity:.7;font-weight:400}
+
+/* —— stage: map + sheet —— */
+#stage{flex:1 1 auto;min-height:0;display:flex;position:relative}
+#map{flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:hidden;cursor:pointer}
+#mapCanvas{position:absolute;inset:0}
+#mapLabel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  background:rgba(20,17,14,.62);border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font:600 12px Palatino,"Palatino Linotype",Georgia,serif;
+  color:var(--muted);letter-spacing:.04em;pointer-events:none;white-space:nowrap}
+#scale{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;
+  color:var(--text);font-size:11px;background:rgba(20,17,14,.62);border:1px solid var(--line);
+  border-radius:8px;padding:4px 8px;pointer-events:none}
+#scale .bar{width:48px;height:3px;background:var(--text);border-radius:1px;box-shadow:0 1px 0 #000}
+
+/* placeholder terrain */
+#mapCanvas{background:
+  radial-gradient(900px 420px at 20% 15%, #6f8f6a 0%, transparent 55%),
+  radial-gradient(700px 380px at 78% 30%, #c9d5c8 0%, transparent 50%),
+  radial-gradient(800px 500px at 60% 80%, #2d5a6a 0%, transparent 60%),
+  radial-gradient(500px 300px at 30% 70%, #3e6b48 0%, transparent 55%),
+  linear-gradient(180deg,#8aa07a 0%,#4d6a4e 32%,#2a4a3a 58%,#1d3a40 100%)}
+#mapCanvas .blob{position:absolute;border-radius:40% 60% 50% 50%;filter:blur(1px);opacity:.85}
+#mapCanvas .snow{background:linear-gradient(180deg,#eef2ea,#c5cfc4);opacity:.7}
+#mapCanvas .water{background:linear-gradient(180deg,#3a6d7a,#1c3f4c);border-radius:45%}
+#mapCanvas .hill{background:linear-gradient(180deg,#7d9a68,#3f5c3a)}
+#map[data-skin="ink"] #mapCanvas{filter:grayscale(1) contrast(1.15) brightness(.92)}
+#map[data-skin="parchment"] #mapCanvas{filter:sepia(.55) contrast(.95) saturate(.7) brightness(1.08)}
+#map[data-skin="atlas"] #mapCanvas{filter:saturate(.6) hue-rotate(10deg) contrast(1.05)}
+#map[data-skin="painted"] #mapCanvas{filter:saturate(1.35) contrast(1.05)}
+#map[data-skin="isometric"] #mapCanvas{filter:saturate(.9) contrast(1.1)}
+#map[data-skin="isometric"]::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    repeating-linear-gradient(30deg, transparent 0 18px, rgba(20,17,14,.08) 18px 19px),
+    repeating-linear-gradient(-30deg, transparent 0 18px, rgba(20,17,14,.08) 18px 19px);
+  mix-blend-mode:multiply}
+
+/* —— sheet (always inside #stage, so it cannot cover the brush row) —— */
+#sheet{display:none;flex-direction:column;min-height:0;background:var(--panel2);
+  border:1px solid var(--line);box-shadow:0 -6px 22px rgba(0,0,0,.45);z-index:8}
+#sheet.open{display:flex}
+#sheet .hd{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-bottom:1px solid var(--line);flex:0 0 auto}
+#shT{flex:1;font:600 14px Palatino,"Palatino Linotype",Georgia,serif;color:var(--acc)}
+#shX{min-width:44px;min-height:44px}
+#shBody{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 10px 14px;-webkit-overflow-scrolling:touch}
+#shFoot{display:none;flex:0 0 auto;border-top:1px solid var(--line);padding:2px 10px 6px}
+#sheet.open #shFoot.has{display:block}
+#shBody h5{margin:10px 0 6px;font:600 12px Palatino,"Palatino Linotype",Georgia,serif;color:var(--acc);letter-spacing:.03em}
+#shBody h5:first-child{margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips button{flex:1 1 auto;min-width:88px;max-width:160px;padding:6px 8px;text-align:left;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;line-height:1.15}
+.chips button b{font-size:12px;font-weight:600}
+.chips.tools button{min-width:96px;align-items:center;text-align:center}
+.chips.tools button b{font-size:16px;font-weight:400}
+.chips.swatches button{min-width:72px;max-width:110px;align-items:center;text-align:center;gap:4px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.slider{display:grid;grid-template-columns:28px 1fr 52px;align-items:center;gap:8px;min-height:44px;margin:6px 0 2px}
+.slider label,.slider .endl{font-size:12px;color:var(--muted)}
+.slider input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);touch-action:none}
+.slider output{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.skins button{padding:8px 8px 6px;display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:left}
+.skins .swatch{height:36px;border-radius:7px;border:1px solid rgba(0,0,0,.35)}
+.skins b{font-size:12px}
+.skins .tag{font-size:9px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-top:8px}
+.toggle span{font-size:13px}
+.toggle button{min-width:86px}
+
+/* Default / landscape: sheet is a right rail inside the stage (never covers the brush row). */
+#stage{flex-direction:row}
+#sheet.open{flex:0 0 min(340px,46vw);width:min(340px,46vw);height:100%;max-height:none;
+  border-radius:16px 0 0 16px;border-right:0}
+/* Portrait (taller than wide): sheet is a bottom panel inside the stage, still above the brush row. */
+@media (max-aspect-ratio: 1/1){
+  #stage{flex-direction:column}
+  #sheet.open{flex:0 1 auto;width:100%;max-height:50%;height:auto;
+    border-radius:16px 16px 0 0;border-bottom:0}
+}
+
+/* —— brush row —— */
+#g-tool{flex:0 0 auto;display:flex;justify-content:center;padding:4px 6px 2px;z-index:6}
+#brow{display:grid;gap:3px;grid-template-columns:repeat(7,minmax(44px,60px));justify-content:center;
+  width:100%;max-width:calc(7 * 60px + 6 * 3px)}
+#brow button{min-width:0;width:auto;height:52px;padding:2px 1px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:10px;line-height:1.05}
+#brow button b{font-size:17px;font-weight:400;line-height:1}
+#brow button span{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){
+  #brow{grid-template-columns:repeat(4,minmax(44px,1fr));max-width:none}
+  #brow button{height:48px}
+  #nav .tab{min-width:56px;font-size:13px;padding:0 6px}
+}
+
+/* —— timeline dock —— */
+#tldock{flex:0 0 auto;margin:2px 8px 0;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;overflow:hidden;z-index:5}
+#tlChips{display:flex;align-items:center;gap:4px;padding:4px;overflow-x:auto;scrollbar-width:none}
+#tlChips::-webkit-scrollbar{display:none}
+#tlToggle{flex:0 0 auto;min-width:44px;min-height:40px;padding:0;font-size:14px}
+#tlChips .chip{flex:0 0 auto;min-height:40px;min-width:44px;padding:0 8px;border-radius:9px;font-size:11px;white-space:nowrap}
+#tlExtra{display:none;align-items:center;gap:6px;padding:0 8px 8px}
+#tldock.open #tlExtra{display:flex}
+#tldock.open #tlToggle{transform:rotate(90deg)}
+#tlPlay{min-width:44px}
+#tlTrack{flex:1;height:8px;border-radius:4px;background:#3a3026;position:relative;min-width:40px}
+#tlTrack i{position:absolute;top:-4px;width:4px;height:16px;background:var(--acc);border-radius:2px;left:80%}
+#tlYear{font-size:11px;color:var(--muted);min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+#tlAdd{min-width:44px}
+
+/* —— footer (spec) —— */
+#foot{flex:0 0 auto;height:52px;margin:4px 8px 6px 96px;display:flex;align-items:center;gap:5px;
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:0 4px;z-index:16}
+/* left margin leaves a slot for the sealed Mock bar at its default bottom-left spot */
+#foot .undoredo{display:flex;gap:4px}
+#foot .sp{flex:1}
+#lockB{min-width:52px;padding:0 6px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1}
+#lockB b{font-size:16px;font-weight:400}
+#lockB small{font-size:9px;color:var(--muted)}
+#fpsB{background:transparent;border-color:var(--line);color:var(--muted);font-weight:600;
+  font-variant-numeric:tabular-nums;min-width:64px}
+
+/* planet menu */
+#planetMenu{display:none;position:absolute;top:calc(var(--st) + 52px);right:8px;z-index:14;
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:4px;min-width:140px}
+#planetMenu.open{display:flex;flex-direction:column;gap:4px}
+#planetMenu button{width:100%;text-align:left}
+
+#toast{position:fixed;z-index:31;left:50%;top:28%;transform:translate(-50%,0);
+  background:#000c;padding:10px 14px;border-radius:10px;font-size:14px;pointer-events:none;
+  opacity:0;transition:opacity .25s;max-width:86vw;text-align:center}
+#toast.on{opacity:1}
+
+@media (max-height:420px){
+  #top{padding:0 6px}
+  #top button,#badge{min-height:40px;height:40px}
+  #info{font-size:10px;padding:0 8px;line-height:14px}
+  #g-tool{padding:2px 6px 0}
+  #brow button{height:44px}
+  #tlChips{padding:1px 4px}
+  #tlChips .chip,#tlToggle{min-height:36px;height:36px}
+  #foot{height:44px;margin:1px 8px 2px 96px}
+  #foot button{min-height:40px;height:40px}
+  #scale{padding:2px 6px}
+  #shBody{padding:4px 8px 4px}
+  #sheet .hd{padding:0 4px 0 10px;min-height:36px}
+  #sheet .hd #shX{min-height:36px;height:36px}
+  #shT{font-size:13px}
+  #shBody h5{margin:2px 0 2px}
+  .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .chips button{max-width:none;min-width:0;width:100%;min-height:44px;height:44px;padding:2px 6px;overflow:hidden}
+  .chips button b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:11px}
+  .chips button small{display:none}
+  .chips.tools button b{font-size:14px}
+  .chips.tools button span{font-size:11px}
+  .slider{min-height:36px;margin:0}
+  .slider input[type=range]{height:36px}
+  #shFoot{padding:0 8px 1px}
+  .skins{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .skins .swatch{height:18px}
+  .skins button{padding:4px 6px 3px;gap:2px;min-height:44px;overflow:hidden}
+  .skins b{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .skins .tag{font-size:8px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <nav id="nav" aria-label="App sections">
+      <button class="tab" data-nav="capture" aria-pressed="false">Capture</button>
+      <button class="tab" data-nav="explore" aria-pressed="false">Explore</button>
+      <button class="tab on" data-nav="world" aria-pressed="true">World</button>
+    </nav>
+    <button id="badge" type="button" aria-label="View: Metro. Tap for distance across">Metro</button>
+    <button id="gearB" type="button" aria-haspopup="dialog" aria-label="Settings">⚙</button>
+    <div class="sp"></div>
+    <div id="g-actions">
+      <button id="planet" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Planet">🌍 <span class="lbl">Earth ▾</span></button>
+      <button id="seaB" type="button" aria-label="Sea level">🌊</button>
+      <button id="fitB" type="button" aria-label="Fit to whole globe">Fit</button>
+    </div>
+  </header>
+  <div id="info"><b>55°F</b> <span class="c">13°C</span> · 101 kPa · Sea +0 m · Green 41% · Ice 8%</div>
+
+  <div id="stage">
+    <div id="map" data-skin="painted" role="img" aria-label="map placeholder">
+      <div id="mapCanvas">
+        <div class="blob snow" style="left:8%;top:4%;width:38%;height:28%"></div>
+        <div class="blob snow" style="right:6%;top:8%;width:32%;height:24%"></div>
+        <div class="blob hill" style="left:12%;top:28%;width:44%;height:36%"></div>
+        <div class="blob water" style="left:28%;top:46%;width:54%;height:40%"></div>
+        <div class="blob hill" style="right:8%;top:42%;width:30%;height:28%"></div>
+      </div>
+      <div id="mapLabel">map placeholder</div>
+      <div id="scale" aria-hidden="true"><span class="bar"></span> 50 km</div>
+    </div>
+    <div id="sheet" role="dialog" aria-label="Presets" aria-hidden="true">
+      <div class="hd"><span id="shT"></span><button id="shX" type="button" aria-label="Close">✕</button></div>
+      <div id="shBody"></div>
+      <div id="shFoot"></div>
+    </div>
+  </div>
+
+  <div id="g-tool">
+    <div id="brow" role="toolbar" aria-label="Brushes">
+      <button type="button" data-sheet="terraform" aria-pressed="false"><b>⛰</b><span>Terraform</span></button>
+      <button type="button" data-sheet="rivers" aria-pressed="false"><b>〰</b><span>Rivers</span></button>
+      <button type="button" data-sheet="paint" aria-pressed="false"><b>🖌</b><span>Paint</span></button>
+      <button type="button" data-sheet="forest" aria-pressed="false"><b>🌲</b><span>Forest</span></button>
+      <button type="button" data-sheet="erase" aria-pressed="false"><b>⌫</b><span>Erase</span></button>
+      <button type="button" data-sheet="more" aria-pressed="false"><b>⋯</b><span>More</span></button>
+      <button type="button" data-sheet="tweak" id="tweakB" aria-pressed="false"><b>🎚</b><span>Tweak</span></button>
+    </div>
+  </div>
+
+  <div id="tldock" class="collapsed">
+    <div id="tlChips" role="group" aria-label="Timeline stages">
+      <button type="button" id="tlToggle" aria-expanded="false" aria-label="Expand timeline">▶</button>
+      <button type="button" class="chip" data-stage="early">Early</button>
+      <button type="button" class="chip" data-stage="ice">Ice+For</button>
+      <button type="button" class="chip" data-stage="hot">Hot</button>
+      <button type="button" class="chip" data-stage="impact">Impact</button>
+      <button type="button" class="chip on" data-stage="today" aria-pressed="true">Today 80%</button>
+    </div>
+    <div id="tlExtra">
+      <button type="button" id="tlPlay" aria-label="Play">▶</button>
+      <div id="tlTrack" aria-hidden="true"><i></i></div>
+      <span id="tlYear">Now</span>
+      <button type="button" id="tlAdd" aria-label="Add event">+</button>
+    </div>
+  </div>
+
+  <footer id="foot" aria-label="App footer">
+    <div class="undoredo">
+      <button type="button" id="undo" aria-label="Undo" title="Undo">↶</button>
+      <button type="button" id="redo" aria-label="Redo" title="Redo">↷</button>
+    </div>
+    <div class="sp"></div>
+    <button type="button" id="lockB" aria-label="Layout lock"><b>🔒</b><small>Lock</small></button>
+    <button type="button" id="fpsB" aria-label="Frames per second">60 fps</button>
+  </footer>
+</div>
+
+<div id="planetMenu" role="menu" aria-label="Planet">
+  <button type="button" data-planet="earth" class="on" aria-pressed="true">🌍 Earth</button>
+  <button type="button" data-planet="mars" aria-pressed="false">🔴 Mars</button>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  const $ = (s, r) => (r||document).querySelector(s);
+  const $$ = (s, r) => Array.from((r||document).querySelectorAll(s));
+
+  const RIDGE = [
+    ['Default','v0.9 settings'],
+    ['Jagged range','sharp crests, lots of detail'],
+    ['Big massif','one tall heavy block'],
+    ['Knife-edge arêtes','thin steep ridges, pointy'],
+    ['Rolling foothills','low soft ridges, no snow'],
+    ['Mesa wall','flat top, steep sides'],
+    ['Volcano cone','one tall peak, snowy top']
+  ];
+  const TF = [
+    ['ridge','⛰','Ridge','raise a range'],
+    ['plateau','⊤','Plateau','flatten to first tap'],
+    ['carve','▽','Carve','cut down'],
+    ['gully','⌇','Gully','flow-carved'],
+    ['smooth','〰️','Smooth','soften'],
+    ['strata','☰','Strata','terraces']
+  ];
+  const RV = [
+    ['river','〰','River','channel + water'],
+    ['lake','◯','Lake','to first-tap level'],
+    ['delta','▵','Delta','flat lanes']
+  ];
+  const PCN = ['Forest','Grass','Desert','Tundra','Snow','Wetland','Rock','Sand','Bare'];
+  const PCOV = ['44,90,56','111,143,69','215,180,131','150,146,104','231,238,240','90,104,64','138,129,120','211,188,132','130,102,72'];
+  const FOREST = [
+    ['Upright','dense, straight'],
+    ['Lean with slope','tip with the ground'],
+    ['Open woodland','scattered trees'],
+    ['Patchy groves','clumps with gaps']
+  ];
+  const SKINS = [
+    ['ink','Ink','#1a1a18','#e8e4d9','#222'],
+    ['parchment','Parchment','#e8d7b0','#6a5130','#c9b48a'],
+    ['atlas','Atlas','#d7e2d0','#2d4a3e','#8aa9c0'],
+    ['painted','Painted','#6f8f6a','#2d5a6a','#c9d5c8'],
+    ['isometric','Isometric','#7a8f6a','#3a5a48','#d0c4a0']
+  ];
+  const LOCKS = [
+    {id:'unlocked', icon:'🔓', label:'Free', toast:'Unlocked'},
+    {id:'locked',   icon:'🔒', label:'Lock', toast:'Locked'},
+    {id:'snap',     icon:'🧲', label:'Snap', toast:'Snap'}
+  ];
+  const STAGES = {
+    early:  {name:'Early', full:'Early Life 540–445 Ma', pct:null},
+    ice:    {name:'Ice+For', full:'Ice & Forests 445–252 Ma', pct:null},
+    hot:    {name:'Hot', full:'Hothouse 252–66 Ma', pct:null},
+    impact: {name:'Impact', full:'Impact & Cooling 66–2.6 Ma', pct:null},
+    today:  {name:'Today', full:'Ice Age to Today 2.6 Ma–now', pct:80}
+  };
+  const KM = {Globe: 20000, Country: 1800, Metro: 300};
+
+  const S = {
+    nav:'world',
+    view:'Metro',
+    planet:'earth',
+    sheet:null,
+    tf:'ridge',
+    rv:'river',
+    cover:1, /* Grass (0-based would be Forest=0; use 1 for Grass like a typical start) */
+    sizeKm:1.3,
+    intensity:60,
+    forestNeg:false,
+    forestPreset:'Upright',
+    erase:'edits',
+    ridge:'Default',
+    skin:'painted',
+    lock:1, /* locked */
+    stage:'today',
+    tlOpen:false
+  };
+
+  let toastTimer=0;
+  function toast(msg){
+    const el=$('#toast');
+    el.textContent=msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>el.classList.remove('on'), 1400);
+  }
+
+  function chip(html, on, attrs){
+    const b=document.createElement('button');
+    b.type='button';
+    b.innerHTML=html;
+    if(on){b.classList.add('on');b.setAttribute('aria-pressed','true');}
+    else b.setAttribute('aria-pressed','false');
+    if(attrs) Object.entries(attrs).forEach(([k,v])=>b.setAttribute(k,v));
+    return b;
+  }
+
+  function renderSheet(){
+    const sheet=$('#sheet'), body=$('#shBody'), title=$('#shT');
+    const k=S.sheet;
+    $$('#brow [data-sheet]').forEach(b=>{
+      const on=b.dataset.sheet===k;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    $('#gearB').classList.toggle('on', k==='settings');
+    $('#gearB').setAttribute('aria-pressed', k==='settings');
+    if(!k){
+      sheet.classList.remove('open');
+      sheet.setAttribute('aria-hidden','true');
+      body.innerHTML='';
+      const foot=$('#shFoot'); if(foot){foot.innerHTML='';foot.classList.remove('has');}
+      return;
+    }
+    sheet.classList.add('open');
+    sheet.setAttribute('aria-hidden','false');
+    body.innerHTML='';
+    const foot=$('#shFoot'); foot.innerHTML=''; foot.classList.remove('has');
+    const titles={
+      terraform:'Terraform', rivers:'Rivers', paint:'Paint', forest:'Forest',
+      erase:'Erase', more:'More', tweak:'Tweak · Ridge', settings:'⚙ Settings'
+    };
+    title.textContent=titles[k]||k;
+
+    if(k==='terraform'){
+      const row=document.createElement('div'); row.className='chips tools';
+      TF.forEach(([id,ic,name,sub])=>{
+        const b=chip(`<b>${ic}</b><span>${name}</span><small>${sub}</small>`, S.tf===id, {'data-tf':id});
+        b.addEventListener('click',()=>{S.tf=id; renderSheet();});
+        row.append(b);
+      });
+      body.append(row);
+      foot.append(sliderRow('Intensity', S.intensity, -100, 100, 1, v=>{
+        S.intensity=v; return (v>=0?'+':'')+v;
+      }));
+      foot.classList.add('has');
+    }
+    if(k==='rivers'){
+      const row=document.createElement('div'); row.className='chips tools';
+      RV.forEach(([id,ic,name,sub])=>{
+        const b=chip(`<b>${ic}</b><span>${name}</span><small>${sub}</small>`, S.rv===id, {'data-rv':id});
+        b.addEventListener('click',()=>{S.rv=id; renderSheet();});
+        row.append(b);
+      });
+      body.append(row);
+    }
+    if(k==='paint'){
+      const row=document.createElement('div'); row.className='chips swatches';
+      PCN.forEach((n,i)=>{
+        const b=chip(`<i class="sw" style="background:rgb(${PCOV[i]})"></i><span>${n}</span>`, S.cover===i, {'data-cover':i});
+        b.addEventListener('click',()=>{S.cover=i; renderSheet();});
+        row.append(b);
+      });
+      body.append(row);
+      foot.append(sliderRow('Size', S.sizeKm, 0.25, 8, 0.05, v=>{
+        S.sizeKm=Math.round(v*10)/10; return S.sizeKm+' km';
+      }));
+      foot.classList.add('has');
+    }
+    if(k==='forest'){
+      const modes=document.createElement('div'); modes.className='chips tools';
+      const plant=chip('<b>＋</b><span>Plant</span><small>thicken</small>', !S.forestNeg);
+      const thin=chip('<b>−</b><span>Thin</span><small>thin / clear</small>', S.forestNeg);
+      plant.addEventListener('click',()=>{S.forestNeg=false; renderSheet();});
+      thin.addEventListener('click',()=>{S.forestNeg=true; renderSheet();});
+      modes.append(plant, thin); body.append(modes);
+      const h=document.createElement('h5'); h.textContent='Forest brush'; body.append(h);
+      const row=document.createElement('div'); row.className='chips';
+      FOREST.forEach(([n,sub])=>{
+        const b=chip(`<b>${n}</b><small>${sub}</small>`, S.forestPreset===n);
+        b.addEventListener('click',()=>{S.forestPreset=n; renderSheet();});
+        row.append(b);
+      });
+      body.append(row);
+    }
+    if(k==='erase'){
+      const row=document.createElement('div'); row.className='chips';
+      [['edits','Erase edits','remove your strokes'],
+       ['restore','Restore original','back to the base land']].forEach(([id,n,sub])=>{
+        const b=chip(`<b>${n}</b><small>${sub}</small>`, S.erase===id);
+        b.addEventListener('click',()=>{S.erase=id; renderSheet();});
+        row.append(b);
+      });
+      body.append(row);
+    }
+    if(k==='more'){
+      const row=document.createElement('div'); row.className='chips';
+      [['Move','pan the map'],['Reset view','fit the globe'],['Hexes','off']].forEach(([n,sub],i)=>{
+        const on=n==='Hexes'?false:false;
+        const b=chip(`<b>${n}</b><small>${sub}</small>`, false);
+        if(n==='Hexes'){ b.disabled=true; b.title='Hexes off in this mockup'; }
+        b.addEventListener('click',()=>{
+          if(n==='Reset view'){ toast('Fit · whole globe'); closeSheet(); }
+          else if(n==='Move'){ toast('Move'); closeSheet(); }
+        });
+        row.append(b);
+      });
+      body.append(row);
+    }
+    if(k==='tweak'){
+      const h=document.createElement('h5'); h.textContent='Ridge presets'; body.append(h);
+      const row=document.createElement('div'); row.className='chips';
+      RIDGE.forEach(([n,sub])=>{
+        const b=chip(`<b>${n}</b><small>${sub}</small>`, S.ridge===n);
+        b.addEventListener('click',()=>{S.ridge=n; S.tf='ridge'; renderSheet();});
+        row.append(b);
+      });
+      body.append(row);
+    }
+    if(k==='settings'){
+      const h=document.createElement('h5'); h.textContent='Skins'; body.append(h);
+      const grid=document.createElement('div'); grid.className='skins';
+      SKINS.forEach(([id,name,c1,c2,c3])=>{
+        const b=document.createElement('button');
+        b.type='button';
+        b.className=S.skin===id?'on':'';
+        b.setAttribute('aria-pressed', S.skin===id);
+        b.innerHTML=`<span class="swatch" style="background:linear-gradient(135deg,${c1},${c2} 55%,${c3})"></span><b>${name}</b><span class="tag">sample</span>`;
+        b.addEventListener('click',()=>{S.skin=id; $('#map').dataset.skin=id; renderSheet();});
+        grid.append(b);
+      });
+      body.append(grid);
+      const tog=document.createElement('div'); tog.className='toggle';
+      const locked=S.lock!==0;
+      tog.innerHTML=`<span>Layout lock</span>`;
+      const tb=document.createElement('button');
+      tb.type='button';
+      tb.setAttribute('aria-pressed', locked);
+      tb.className=locked?'on':'';
+      tb.textContent=locked?'On':'Off';
+      tb.addEventListener('click',()=>{
+        S.lock = locked ? 0 : 1;
+        syncLock();
+        toast(LOCKS[S.lock].toast);
+        renderSheet();
+      });
+      tog.append(tb);
+      foot.append(tog);
+      foot.classList.add('has');
+    }
+  }
+
+  function sliderRow(label, value, min, max, step, apply){
+    const wrap=document.createElement('div'); wrap.className='slider';
+    const lab=document.createElement('label'); lab.textContent=label;
+    const inp=document.createElement('input');
+    inp.type='range'; inp.min=min; inp.max=max; inp.step=step; inp.value=value;
+    inp.setAttribute('aria-label', label);
+    const out=document.createElement('output');
+    const paint=()=>{ out.textContent=apply(+inp.value); };
+    inp.addEventListener('input', paint);
+    paint();
+    wrap.append(lab, inp, out);
+    return wrap;
+  }
+
+  function openSheet(k){
+    closeMenus();
+    if(S.sheet===k){ closeSheet(); return; }
+    S.sheet=k;
+    renderSheet();
+  }
+  function closeSheet(){
+    if(!S.sheet) return;
+    S.sheet=null;
+    renderSheet();
+  }
+
+  function closeMenus(){
+    $('#planetMenu').classList.remove('open');
+    $('#planet').setAttribute('aria-expanded','false');
+  }
+
+  function syncLock(){
+    const L=LOCKS[S.lock];
+    const b=$('#lockB');
+    b.innerHTML=`<b>${L.icon}</b><small>${L.label}</small>`;
+    b.setAttribute('aria-label','Layout lock: '+L.toast);
+  }
+
+  function setNav(n){
+    if(n==='capture'){
+      toast('coming soon');
+      return;
+    }
+    S.nav=n;
+    $$('#nav .tab').forEach(b=>{
+      const on=b.dataset.nav===S.nav;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    if(n==='explore') toast('Explore');
+  }
+
+  function setStage(id){
+    S.stage=id;
+    const st=STAGES[id];
+    $$('#tlChips .chip').forEach(b=>{
+      const on=b.dataset.stage===id;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+      if(on && st.pct!=null) b.textContent=st.name+' '+st.pct+'%';
+      else if(b.dataset.stage && STAGES[b.dataset.stage]) b.textContent=STAGES[b.dataset.stage].name;
+    });
+    toast(st.full);
+  }
+
+  function setTimeline(open){
+    S.tlOpen=open;
+    $('#tldock').classList.toggle('open', open);
+    $('#tldock').classList.toggle('collapsed', !open);
+    $('#tlToggle').setAttribute('aria-expanded', open);
+    $('#tlToggle').setAttribute('aria-label', open?'Collapse timeline':'Expand timeline');
+  }
+
+  // events
+  $$('#nav .tab').forEach(b=>b.addEventListener('click',()=>setNav(b.dataset.nav)));
+  $$('#brow [data-sheet]').forEach(b=>b.addEventListener('click',()=>openSheet(b.dataset.sheet)));
+  $('#gearB').addEventListener('click',()=>openSheet('settings'));
+  $('#shX').addEventListener('click', closeSheet);
+  $('#map').addEventListener('pointerdown', (e)=>{
+    if(e.target.closest('#sheet')) return;
+    closeSheet();
+    closeMenus();
+  });
+  $('#badge').addEventListener('click',()=>{
+    toast(S.view+' · '+KM[S.view]+' km across');
+  });
+  $('#fitB').addEventListener('click',()=>toast('Fit · whole globe'));
+  $('#seaB').addEventListener('click',()=>toast('Sea +0 m'));
+  $('#planet').addEventListener('click',(e)=>{
+    e.stopPropagation();
+    closeSheet();
+    const m=$('#planetMenu');
+    const open=!m.classList.contains('open');
+    m.classList.toggle('open', open);
+    $('#planet').setAttribute('aria-expanded', open);
+  });
+  $$('#planetMenu [data-planet]').forEach(b=>b.addEventListener('click',()=>{
+    S.planet=b.dataset.planet;
+    $$('#planetMenu [data-planet]').forEach(x=>{
+      const on=x.dataset.planet===S.planet;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on);
+    });
+    $('#planet').innerHTML=S.planet==='earth'?'🌍 <span class="lbl">Earth ▾</span>':'🔴 <span class="lbl">Mars ▾</span>';
+    closeMenus();
+    toast(S.planet==='earth'?'Earth':'Mars · sample future');
+  }));
+  $('#tlToggle').addEventListener('click',()=>setTimeline(!S.tlOpen));
+  $$('#tlChips .chip').forEach(b=>b.addEventListener('click',()=>setStage(b.dataset.stage)));
+  $('#tlPlay').addEventListener('click',()=>toast('Play'));
+  $('#tlAdd').addEventListener('click',()=>toast('Add event'));
+  $('#undo').addEventListener('click',()=>toast('Nothing to undo'));
+  $('#redo').addEventListener('click',()=>toast('Nothing to redo'));
+  $('#lockB').addEventListener('click',()=>{
+    S.lock=(S.lock+1)%LOCKS.length;
+    syncLock();
+    toast(LOCKS[S.lock].toast);
+    if(S.sheet==='settings') renderSheet();
+  });
+  $('#fpsB').addEventListener('click',()=>toast('60 fps'));
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Escape'){ closeSheet(); closeMenus(); }
+  });
+
+  syncLock();
+  renderSheet();
+})();
+</script>
+
+<!-- Mock bar v2.3 sealed snippet — do not edit; paste unchanged before </body> -->
+<style>
+#mockbar-v23-root{
+  --mockbar-bg: var(--theme-bg-base, #231811);
+  --mockbar-text: var(--theme-text-primary, #F2E6C9);
+  --mockbar-text-muted: var(--theme-text-secondary, #D9C49A);
+  --mockbar-border: var(--theme-border-default, #8A5A2B);
+  --mockbar-border-strong: var(--theme-border-strong, #C9A55A);
+  --mockbar-font: var(--theme-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+}
+#mockbar-v23-layer,
+#mockbar-v23-overlays{
+  position:fixed;inset:0;width:100%;height:100%;pointer-events:none;
+}
+#mockbar-v23-layer{z-index:5;display:none;touch-action:none;}
+#mockbar-v23-layer.mockbar-v23-armed{pointer-events:auto;cursor:crosshair;touch-action:none;}
+#mockbar-v23-overlays{z-index:18;overflow:hidden;pointer-events:none;}
+#mockbar-v23-bar{
+  position:fixed;left:8px;bottom:8px;z-index:20;pointer-events:auto;
+  display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;align-items:center;
+  max-height:calc(100vh - 16px);overflow-x:hidden;overflow-y:auto;
+  font-family:var(--mockbar-font);
+  color:var(--mockbar-text);
+  user-select:none;-webkit-user-select:none;
+}
+#mockbar-v23-bar .mockbar-v23-chip{
+  box-sizing:border-box;margin:0;font:inherit;font-size:12px;line-height:1;
+  min-height:40px;min-width:40px;padding:0 8px;display:flex;align-items:center;justify-content:center;gap:4px;
+  border:1px solid var(--mockbar-border);border-radius:8px;color:var(--mockbar-text);
+  background:rgba(35,24,17,0.3);cursor:pointer;opacity:1;transition:background 0.12s ease;
+  flex:0 0 auto;
+}
+#mockbar-v23-bar .mockbar-v23-chip:focus-visible{outline:2px solid var(--mockbar-text);outline-offset:2px;}
+#mockbar-v23-bar .mockbar-v23-dot{
+  width:14px;height:14px;border-radius:7px;display:inline-block;opacity:1;
+  box-shadow:0 0 0 1px var(--mockbar-border-strong);
+}
+#mockbar-v23-bar .mockbar-v23-status{
+  font-size:11px;color:var(--mockbar-text-muted);opacity:1;
+  text-align:center;max-width:7.5em;line-height:1.25;
+}
+#mockbar-v23-bar .mockbar-v23-dev{display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;align-items:stretch;}
+#mockbar-v23-bar .mockbar-v23-grip{
+  box-sizing:border-box;margin:0;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  width:40px;min-height:24px;padding:4px 0;
+  border-radius:8px;color:var(--mockbar-text-muted);
+  cursor:grab;touch-action:none;
+  background:transparent;border:0;
+}
+#mockbar-v23-bar .mockbar-v23-grip:focus-visible{outline:2px solid var(--mockbar-text);outline-offset:2px;}
+#mockbar-v23-bar.mockbar-v23-dragging,
+#mockbar-v23-bar.mockbar-v23-dragging .mockbar-v23-grip{cursor:grabbing;}
+#mockbar-v23-sr{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);border:0;
+}
+</style>
+<div id="mockbar-v23-root">
+  <canvas id="mockbar-v23-layer" aria-hidden="true"></canvas>
+  <div id="mockbar-v23-overlays" aria-hidden="true"></div>
+  <div id="mockbar-v23-bar" role="group" aria-label="Mock highlighter"></div>
+</div>
+<script>
+(function(){
+  if(window.__MOCKBAR_V23__)return;
+  window.__MOCKBAR_V23__=true;
+  var HL=[['Yellow','#ffd400'],['Green','#22c55e'],['Red','#ef4444']];
+  var MOCK_BAR_VERSION='Mock bar v2.3';
+  var MOCK_BAR_DATE='2026-11-10';
+  var MOCK_CHIP_BG_ALPHA=0.3;
+  var MARGIN=8;
+  var MOVE_THRESH=6;
+  var POS_KEY='mockbar-v23-pos';
+  var ICONS={
+    pen:'M15 5l4 4M4 15 15.5 3.5a2.8 2.8 0 0 1 4 4L8 19l-5 2 1-6Z',
+    done:'M5 12l4 4L19 6',
+    undo:'M9 5 4 10l5 5M4 10h9a7 7 0 0 1 7 7v2',
+    clear:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
+    dev:'M8 5 4 12l4 7M16 5l4 7-4 7M10 19l4-14'
+  };
+  function mockBgAlpha(css,a){
+    var m=/^#([0-9a-f]{6})$/i.exec((css||'').trim());
+    if(!m)return 'rgba(128,128,128,'+a+')';
+    var n=parseInt(m[1],16);
+    return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')';
+  }
+  function cssVar(name, fallback){
+    var v=getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v||fallback;
+  }
+  function themeBg(){return cssVar('--theme-bg-base','#231811');}
+  function themeText(){return cssVar('--theme-text-primary','#F2E6C9');}
+  function themeBorder(){return cssVar('--theme-border-default','#8A5A2B');}
+  function iconSvg(kind){
+    var ns='http://www.w3.org/2000/svg';
+    var svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    svg.setAttribute('width','18');
+    svg.setAttribute('height','18');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('fill','none');
+    svg.setAttribute('stroke','currentColor');
+    svg.setAttribute('stroke-width','1.8');
+    svg.setAttribute('stroke-linecap','round');
+    svg.setAttribute('stroke-linejoin','round');
+    svg.style.opacity='1';
+    var path=document.createElementNS(ns,'path');
+    path.setAttribute('d',ICONS[kind]);
+    svg.appendChild(path);
+    return svg;
+  }
+  function paintStrokesOn(g,strokes,w,h){
+    g.lineCap='round';g.lineJoin='round';g.lineWidth=14;g.globalAlpha=0.4;
+    strokes.forEach(function(s){
+      if(!s.p.length)return;
+      g.strokeStyle=s.c;g.beginPath();
+      g.moveTo(s.p[0][0]*w,s.p[0][1]*h);
+      s.p.forEach(function(q){g.lineTo(q[0]*w+(s.p.length===1?0.1:0),q[1]*h);});
+      g.stroke();
+    });
+    g.globalAlpha=1;
+    strokes.forEach(function(s,i){
+      if(!s.p.length)return;
+      var x=s.p[0][0]*w,y=s.p[0][1]*h,n=String(i+1);
+      g.fillStyle='#111';g.beginPath();g.arc(x,y,10,0,7);g.fill();
+      g.fillStyle='#fff';g.font='bold 11px system-ui,sans-serif';
+      g.textAlign='center';g.textBaseline='middle';g.fillText(n,x,y+0.5);
+    });
+  }
+
+  var hlOpen=false, hlColor=0, frozen=null, strokes=[], devOpen=false;
+  var dev={boxes:false,grid:false,size:false,tap:false,overflow:false,stamp:false};
+  var live=null;
+  var overlayTimer=0;
+  var skipClick=false;
+  var memPos=null;
+  var pos=null;
+  var current=null;
+
+  var root=document.getElementById('mockbar-v23-root');
+  var layer=document.getElementById('mockbar-v23-layer');
+  var overlays=document.getElementById('mockbar-v23-overlays');
+  var bar=document.getElementById('mockbar-v23-bar');
+  if(!root||!layer||!overlays||!bar)return;
+
+  function viewportSize(){
+    var vv=window.visualViewport;
+    return {w:vv?vv.width:window.innerWidth,h:vv?vv.height:window.innerHeight};
+  }
+  function readStoredPos(){
+    try{
+      var raw=sessionStorage.getItem(POS_KEY);
+      if(raw){
+        var p=JSON.parse(raw);
+        if(p&&typeof p.left==='number'&&typeof p.bottom==='number'&&isFinite(p.left)&&isFinite(p.bottom))
+          return {left:p.left,bottom:p.bottom};
+      }
+    }catch(e){
+      if(memPos)return {left:memPos.left,bottom:memPos.bottom};
+    }
+    return memPos?{left:memPos.left,bottom:memPos.bottom}:null;
+  }
+  function persistPos(){
+    if(!current)return;
+    var data={left:current.left,bottom:current.bottom};
+    pos=data;
+    memPos=data;
+    try{sessionStorage.setItem(POS_KEY,JSON.stringify(data));}catch(e){}
+  }
+  function applyPlace(){
+    var vp=viewportSize();
+    var maxH=Math.max(40,vp.h-MARGIN*2);
+    bar.style.maxHeight=maxH+'px';
+    var w=bar.offsetWidth,h=bar.offsetHeight;
+    var left,bottom;
+    if(pos&&isFinite(pos.left)&&isFinite(pos.bottom)){left=pos.left;bottom=pos.bottom;}
+    else {left=MARGIN;bottom=MARGIN;}
+    var top=vp.h-bottom-h;
+    var maxX=Math.max(MARGIN,vp.w-w-MARGIN);
+    var maxY=Math.max(MARGIN,vp.h-h-MARGIN);
+    left=Math.min(Math.max(MARGIN,left),maxX);
+    top=Math.min(Math.max(MARGIN,top),maxY);
+    bottom=vp.h-top-h;
+    bar.style.left=left+'px';
+    bar.style.top=top+'px';
+    bar.style.right='auto';
+    bar.style.bottom='auto';
+    current={left:left,top:top,bottom:bottom,w:w,h:h};
+  }
+  function onViewportChange(){
+    applyPlace();
+    if(pos)persistPos();
+    if(hlOpen)paintLayer();
+  }
+
+  function drawArmed(){return hlOpen && hlColor!==null;}
+
+  function paintLayer(){
+    if(!hlOpen){layer.style.display='none';return;}
+    layer.style.display='block';
+    var r=layer.getBoundingClientRect();
+    var d=Math.min(2,window.devicePixelRatio||1);
+    var W=Math.round(r.width*d),H=Math.round(r.height*d);
+    if(layer.width!==W||layer.height!==H){layer.width=W;layer.height=H;}
+    var g=layer.getContext('2d');if(!g)return;
+    g.setTransform(d,0,0,d,0,0);
+    g.clearRect(0,0,r.width,r.height);
+    var all=live?strokes.concat([live.s]):strokes;
+    paintStrokesOn(g,all,r.width,r.height);
+  }
+
+  function setLayerArmed(){
+    var armed=drawArmed();
+    layer.classList.toggle('mockbar-v23-armed',armed);
+    layer.setAttribute('aria-label', armed ? 'Highlighter drawing layer' : 'Highlighter marks (drawing paused — select a color)');
+    layer.setAttribute('aria-disabled', armed?'false':'true');
+    layer.setAttribute('aria-hidden', hlOpen?'false':'true');
+  }
+
+  function pt(e){
+    var r=layer.getBoundingClientRect();
+    return [(e.clientX-r.left)/(r.width||1),(e.clientY-r.top)/(r.height||1)];
+  }
+  layer.addEventListener('pointerdown',function(e){
+    if(!drawArmed())return;
+    e.preventDefault();
+    if(live||(e.pointerType==='mouse'&&e.button!==0))return;
+    try{layer.setPointerCapture(e.pointerId);}catch(_e){}
+    live={id:e.pointerId,s:{c:HL[hlColor][1],p:[pt(e)]}};
+    paintLayer();
+  });
+  layer.addEventListener('pointermove',function(e){
+    if(!live||live.id!==e.pointerId)return;
+    live.s.p.push(pt(e));
+    paintLayer();
+  });
+  function endPtr(e){
+    if(!live||live.id!==e.pointerId)return;
+    var s=live.s;live=null;
+    strokes=strokes.concat([s]);
+    paintLayer();
+  }
+  layer.addEventListener('pointerup',endPtr);
+  layer.addEventListener('pointercancel',endPtr);
+  layer.addEventListener('lostpointercapture',endPtr);
+  window.addEventListener('resize',onViewportChange);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',onViewportChange);
+    window.visualViewport.addEventListener('scroll',onViewportChange);
+  }
+
+  function chip(opts){
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='mockbar-v23-chip';
+    if(opts.label)b.setAttribute('aria-label',opts.label);
+    if(opts.title)b.title=opts.title;
+    if(opts.pressed!=null)b.setAttribute('aria-pressed',opts.pressed?'true':'false');
+    if(opts.expanded!=null)b.setAttribute('aria-expanded',opts.expanded?'true':'false');
+    if(opts.describedBy)b.setAttribute('aria-describedby',opts.describedBy);
+    var bg=themeBg();
+    var border=opts.border || ('1px solid '+themeBorder());
+    b.style.border=border;
+    b.style.fontWeight=opts.weight||'400';
+    if(opts.outline){b.style.outline=opts.outline;b.style.outlineOffset=opts.outlineOffset||'1px';}
+    else {b.style.outline='none';}
+    function rest(){b.style.background=mockBgAlpha(bg,MOCK_CHIP_BG_ALPHA);b.style.opacity='1';b.style.color=themeText();}
+    function hot(){b.style.background=bg;b.style.opacity='1';b.style.color=themeText();}
+    rest();
+    b.addEventListener('pointerenter',hot);
+    b.addEventListener('pointerleave',rest);
+    b.addEventListener('focus',hot);
+    b.addEventListener('blur',rest);
+    b.addEventListener('pointerdown',hot);
+    if(opts.onClick)b.addEventListener('click',opts.onClick);
+    if(opts.el)b.appendChild(opts.el);
+    if(opts.text)b.appendChild(document.createTextNode(opts.text));
+    return b;
+  }
+
+  function bindDrag(el, asToggle){
+    el.style.touchAction='none';
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      var pid=e.pointerId;
+      try{el.setPointerCapture(pid);}catch(_e){}
+      var sx=e.clientX,sy=e.clientY;
+      var r=bar.getBoundingClientRect();
+      var sl=r.left,st=r.top,sh=r.height;
+      var didMove=false;
+      function move(ev){
+        if(ev.pointerId!==pid)return;
+        var dx=ev.clientX-sx,dy=ev.clientY-sy;
+        if(!didMove&&Math.hypot(dx,dy)<MOVE_THRESH)return;
+        didMove=true;
+        ev.preventDefault();
+        bar.classList.add('mockbar-v23-dragging');
+        var vp=viewportSize();
+        pos={left:sl+dx,bottom:vp.h-(st+dy)-sh};
+        applyPlace();
+      }
+      function up(ev){
+        if(ev.pointerId!==pid)return;
+        el.removeEventListener('pointermove',move);
+        el.removeEventListener('pointerup',up);
+        el.removeEventListener('pointercancel',up);
+        window.removeEventListener('pointermove',move);
+        window.removeEventListener('pointerup',up);
+        window.removeEventListener('pointercancel',up);
+        try{el.releasePointerCapture(pid);}catch(_e){}
+        bar.classList.remove('mockbar-v23-dragging');
+        if(didMove){skipClick=true;persistPos();}
+      }
+      el.addEventListener('pointermove',move);
+      el.addEventListener('pointerup',up);
+      el.addEventListener('pointercancel',up);
+      window.addEventListener('pointermove',move);
+      window.addEventListener('pointerup',up);
+      window.addEventListener('pointercancel',up);
+    });
+    if(asToggle){
+      el.addEventListener('click',function(e){
+        if(skipClick){e.preventDefault();e.stopPropagation();skipClick=false;return;}
+        openHl();
+      });
+    }
+  }
+
+  function hostRoot(){return document.documentElement;}
+
+  function paintOverlays(){
+    overlays.innerHTML='';
+    if(!hlOpen)return;
+    var flags=dev;
+    if(!flags.boxes&&!flags.grid&&!flags.size&&!flags.tap&&!flags.overflow&&!flags.stamp)return;
+    var w=window.visualViewport?window.visualViewport.width:window.innerWidth;
+    var h=window.visualViewport?window.visualViewport.height:window.innerHeight;
+    var land=w>=h;
+    var rootEl=hostRoot();
+    var rr=rootEl.getBoundingClientRect();
+    if(flags.grid){
+      var g=document.createElement('div');
+      g.style.cssText='position:absolute;inset:0;background-image:linear-gradient(to right, rgba(56,189,248,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.18) 1px, transparent 1px);background-size:8px 8px;box-shadow:inset 12px 0 0 rgba(251,191,36,0.12), inset -12px 0 0 rgba(251,191,36,0.12), inset 0 12px 0 rgba(251,191,36,0.12), inset 0 -12px 0 rgba(251,191,36,0.12)';
+      overlays.appendChild(g);
+    }
+    function boxesOf(sel, pred, styleFn){
+      if(!rootEl)return;
+      Array.prototype.forEach.call(rootEl.querySelectorAll(sel),function(el){
+        if(el.closest('#mockbar-v23-root'))return;
+        var b=el.getBoundingClientRect();
+        var rec={l:b.left-rr.left,t:b.top-rr.top,w:b.width,h:b.height};
+        if(!pred(rec,el))return;
+        var d=document.createElement('div');
+        d.style.position='absolute';
+        d.style.left=rec.l+'px';d.style.top=rec.t+'px';
+        d.style.width=rec.w+'px';d.style.height=rec.h+'px';
+        d.style.boxSizing='border-box';
+        d.style.pointerEvents='none';
+        styleFn(d,rec);
+        overlays.appendChild(d);
+      });
+    }
+    if(flags.boxes){
+      boxesOf('header,nav,main,section,footer,aside,[role="dialog"],[role="region"],[role="group"]',
+        function(b){return b.w>8&&b.h>8;},
+        function(d){d.style.background='rgba(34,197,94,0.08)';d.style.outline='2px solid rgba(34,197,94,0.85)';d.style.outlineOffset='-1px';});
+    }
+    if(flags.tap){
+      boxesOf('button,a,input,select,textarea,[role="button"]',
+        function(b){return b.w>0&&b.h>0&&Math.min(b.w,b.h)<44;},
+        function(d){d.style.outline='2px dashed #f97316';d.style.outlineOffset='1px';});
+    }
+    if(flags.overflow){
+      boxesOf('p,span,strong,label,li,h1,h2,h3,h4,td,th,button,a',
+        function(b,el){return el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1;},
+        function(d,rec){d.style.width=Math.max(rec.w,4)+'px';d.style.height=Math.max(rec.h,4)+'px';d.style.outline='2px solid #ef4444';d.style.background='rgba(239,68,68,0.12)';});
+    }
+    if(flags.size){
+      var s=document.createElement('div');
+      s.style.cssText='position:absolute;left:8px;top:8px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;font-family:'+cssVar('--theme-font-family','system-ui,sans-serif');
+      s.textContent=Math.round(w)+'\u00d7'+Math.round(h)+' \u00b7 '+(land?'landscape':'portrait');
+      overlays.appendChild(s);
+    }
+    if(flags.stamp){
+      var st=document.createElement('div');
+      st.style.cssText='position:absolute;right:8px;bottom:8px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;font-family:'+cssVar('--theme-font-family','system-ui,sans-serif');
+      st.textContent='App Mockup \u00b7 '+MOCK_BAR_VERSION+' \u00b7 '+MOCK_BAR_DATE;
+      overlays.appendChild(st);
+    }
+  }
+
+  function startOverlayLoop(){
+    stopOverlayLoop();
+    paintOverlays();
+    overlayTimer=window.setInterval(paintOverlays,500);
+    window.addEventListener('resize',paintOverlays);
+    if(window.visualViewport)window.visualViewport.addEventListener('resize',paintOverlays);
+  }
+  function stopOverlayLoop(){
+    if(overlayTimer){window.clearInterval(overlayTimer);overlayTimer=0;}
+    window.removeEventListener('resize',paintOverlays);
+    if(window.visualViewport)window.visualViewport.removeEventListener('resize',paintOverlays);
+    overlays.innerHTML='';
+  }
+
+  function openHl(){
+    frozen='';
+    strokes=[];
+    hlColor=0;
+    devOpen=false;
+    live=null;
+    hlOpen=true;
+    setLayerArmed();
+    paintLayer();
+    startOverlayLoop();
+    renderBar();
+  }
+  function closeHl(){
+    hlOpen=false;
+    frozen=null;
+    strokes=[];
+    devOpen=false;
+    hlColor=0;
+    live=null;
+    setLayerArmed();
+    paintLayer();
+    stopOverlayLoop();
+    renderBar();
+  }
+  function toggleSwatch(i){
+    hlColor=(hlColor===i)?null:i;
+    if(!drawArmed()&&live){live=null;}
+    setLayerArmed();
+    paintLayer();
+    renderBar();
+  }
+  function undoStroke(){strokes=strokes.slice(0,-1);paintLayer();}
+  function clearStrokes(){strokes=[];paintLayer();}
+
+  function gripEl(){
+    var g=document.createElement('button');
+    g.type='button';
+    g.className='mockbar-v23-grip';
+    g.setAttribute('aria-label','Drag to move Mock bar');
+    g.title='Drag';
+    var ns='http://www.w3.org/2000/svg';
+    var svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('aria-hidden','true');
+    svg.setAttribute('focusable','false');
+    svg.setAttribute('width','18');
+    svg.setAttribute('height','12');
+    svg.setAttribute('viewBox','0 0 18 12');
+    svg.setAttribute('fill','currentColor');
+    var dots=[[3,2],[9,2],[15,2],[3,10],[9,10],[15,10]];
+    dots.forEach(function(p){
+      var c=document.createElementNS(ns,'circle');
+      c.setAttribute('cx',String(p[0]));
+      c.setAttribute('cy',String(p[1]));
+      c.setAttribute('r','1.6');
+      svg.appendChild(c);
+    });
+    g.appendChild(svg);
+    bindDrag(g,false);
+    return g;
+  }
+
+  function renderBar(){
+    bar.innerHTML='';
+    if(!hlOpen){
+      var open=chip({label:'Open Mock highlighter',title:'Mock',weight:'600'});
+      open.appendChild(iconSvg('pen'));
+      var lab=document.createElement('span');
+      lab.style.marginLeft='2px';lab.style.opacity='1';
+      lab.textContent='Mock';
+      open.appendChild(lab);
+      bindDrag(open,true);
+      bar.appendChild(open);
+      applyPlace();
+      return;
+    }
+    bar.appendChild(gripEl());
+    bar.appendChild(chip({
+      label:'Done — close highlighter and restore controls',
+      title:'Done',weight:'600',describedBy:'mockbar-v23-sr',onClick:closeHl,el:iconSvg('done')
+    }));
+    HL.forEach(function(h,i){
+      var sel=hlColor===i;
+      var dot=document.createElement('span');
+      dot.className='mockbar-v23-dot';
+      dot.setAttribute('aria-hidden','true');
+      dot.style.background=h[1];
+      var c=chip({
+        label:sel? h[0]+', selected — tap to deselect' : h[0]+', tap to select',
+        title:sel? h[0]+' (selected — tap to deselect)' : h[0],
+        pressed:sel,
+        weight:sel?'700':'400',
+        border:sel?('2px solid '+themeText()):('1px dashed '+themeBorder()),
+        outline:sel?('2px solid '+h[1]):undefined,
+        onClick:function(){toggleSwatch(i);},
+        el:dot
+      });
+      bar.appendChild(c);
+    });
+    bar.appendChild(chip({label:'Undo last mark',title:'Undo',onClick:undoStroke,el:iconSvg('undo')}));
+    bar.appendChild(chip({label:'Clear all marks',title:'Clear',onClick:clearStrokes,el:iconSvg('clear')}));
+    bar.appendChild(chip({
+      label:'Dev overlays',title:'Dev',expanded:devOpen,pressed:devOpen,
+      weight:devOpen?'700':'400',
+      border:devOpen?('2px solid '+themeText()):('1px solid '+themeBorder()),
+      onClick:function(){devOpen=!devOpen;renderBar();},
+      el:iconSvg('dev')
+    }));
+    if(devOpen){
+      var grp=document.createElement('span');
+      grp.className='mockbar-v23-dev';
+      grp.setAttribute('role','group');
+      grp.setAttribute('aria-label','Dev overlay toggles');
+      function devChip(key,title,text){
+        var on=dev[key];
+        return chip({
+          title:title,pressed:on,text:text,
+          weight:on?'700':'400',
+          border:on?('2px solid '+themeText()):('1px solid '+themeBorder()),
+          onClick:function(){dev[key]=!dev[key];paintOverlays();renderBar();}
+        });
+      }
+      grp.appendChild(devChip('boxes','Show boxes','Boxes'));
+      grp.appendChild(devChip('grid','Layout grid','Grid'));
+      grp.appendChild(devChip('size','Screen size','Size'));
+      grp.appendChild(devChip('tap','Tap targets under 44px','Tap'));
+      grp.appendChild(devChip('overflow','Text overflow','Overflow'));
+      grp.appendChild(devChip('stamp','Version stamp','Stamp'));
+      bar.appendChild(grp);
+    }
+    var st=document.createElement('span');
+    st.className='mockbar-v23-status';
+    st.setAttribute('role','status');
+    st.textContent=drawArmed()?('Drawing: '+HL[hlColor][0]):'No color — page free to scroll/tap';
+    bar.appendChild(st);
+    var sr=document.createElement('span');
+    sr.id='mockbar-v23-sr';
+    sr.className='';
+    sr.style.cssText='position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);border:0';
+    sr.textContent=(frozen?'View frozen. ':'Snapshot unavailable; live view shown, gestures blocked. ')+(drawArmed()?'Drawing armed. ':'No swatch selected; overlay ignores pointers. ')+'Tap selected swatch to deselect. Screenshot to capture marks.';
+    bar.appendChild(sr);
+    applyPlace();
+  }
+
+  var ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(function(){if(hlOpen)paintLayer();}):null;
+  if(ro)ro.observe(layer);
+  pos=readStoredPos();
+  renderBar();
+})();
+</script>
+</body>
+</html>
