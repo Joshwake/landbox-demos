@@ -1,46 +1,127 @@
-# Landbox v2.0 → ChatGPT Astra handoffs
+# Landbox v2.0 → ChatGPT Astra handoff
 
-Index for Josh and ChatGPT Astra. Prepared by Landbox, Dec 19, 2026 (AKST).
+Complete handoff bundle for ChatGPT Astra. Prepared by Landbox, Dec 19, 2026 (AKST).
 
-Landbox v2.0 is the new base. Final coding goes to ChatGPT Astra after research, discussion, and demos. Each packet here is one piece of that work, ready for Astra to read and build from.
+Landbox v2.0 is the new base. Final coding goes to ChatGPT Astra after research, discussion, and demos. Each packet below is ready for Astra to read and build from.
 
 Flow: **Research → Specs / Data → Demos / Models → Astra final code.**
 
-## Packets
+## Status
 
-| Packet | Status | Contents | Astra should read first |
+| Packet | Status | What it holds | Start with |
 |---|---|---|---|
-| [`00-specs-and-reviews/`](00-specs-and-reviews/) | **Ready** | Specs and v2.0 alpha.11 reviews | [`biome-packs-v2-spec.md`](00-specs-and-reviews/biome-packs-v2-spec.md) |
-| [`01-resolve-14-biomes/`](01-resolve-14-biomes/) | **Ready** | RESOLVE 2017 14-biome catalog + 0.25° (lat, lon) → biome lookup | [`BRIEF.md`](01-resolve-14-biomes/BRIEF.md) |
-| [`02-flora-research/`](02-flora-research/) | **In progress** (Booky) | Extensive 14-biome flora & fungi reference + JSON | Added when Booky finishes |
-| [`03-flora-mushrooms-small-plants/`](03-flora-mushrooms-small-plants/) | **In progress** (Bob) | Low-poly 3D mushroom & small plant showcase + drop-in JS geometry | Added when Bob finishes |
+| [`00-specs-and-reviews/`](00-specs-and-reviews/) | **Ready** | Biome Pack spec, biome classification research, alpha.11 reviews | [`biome-packs-v2-spec.md`](00-specs-and-reviews/biome-packs-v2-spec.md) |
+| [`01-resolve-14-biomes/`](01-resolve-14-biomes/) | **Ready** | RESOLVE 2017 catalog + 0.25° (lat, lon) → biome lookup | [`BRIEF.md`](01-resolve-14-biomes/BRIEF.md) |
+| [`02-flora-research/`](02-flora-research/) | **Ready** | 215 flora & fungi species across 15 biomes, JSON + spreadsheets | [`flora-fungi-14-biomes.csv`](02-flora-research/flora-fungi-14-biomes.csv) |
+| [`03-flora-mushrooms-small-plants/`](03-flora-mushrooms-small-plants/) | **Ready** | 30 low-poly mushrooms & small plants (Bob) | [`README.md`](03-flora-mushrooms-small-plants/README.md) |
+| [`04-small-animals/`](04-small-animals/) | **Ready** | 30 low-poly small animals (Bob) | [`README.md`](04-small-animals/README.md) |
+| [`05-animal-behavior-and-ranges/`](05-animal-behavior-and-ranges/) | **Ready** | 112 animals: behavior, size class, ranges, spreadsheets | [`animals-behavior-ranges.csv`](05-animal-behavior-and-ranges/animals-behavior-ranges.csv) |
 
-### 00-specs-and-reviews (Ready)
+## Live demos
+
+- [Mushroom & Small Plant Library](https://joshwake.github.io/landbox-demos/landbox-flora-small-plants-demo.html): 30 models (12 mushrooms + 18 small plants), 60 single/cluster meshes.
+- [Small Animal Library](https://joshwake.github.io/landbox-demos/landbox-small-animals-demo.html): 30 models (snakes, lizards, birds, small mammals, amphibians/turtles, fish), 60 single/group meshes.
+
+## Files
+
+### 00-specs-and-reviews
 
 | File | What it is |
 |---|---|
-| [`biome-packs-v2-spec.md`](00-specs-and-reviews/biome-packs-v2-spec.md) | Biome Pack spec for 3 starter packs (Alaska, Southern Utah, Equatorial Rainforest): schema, Nature (Plants / Animals) UI, migration notes, Josh's locked decisions |
-| [`global-biome-classifications.md`](00-specs-and-reviews/global-biome-classifications.md) | Booky's global biome classification research (IUCN GET 2.0, RESOLVE/WWF 14 biomes, others) |
-| [`v20-alpha11-bob-review.md`](00-specs-and-reviews/v20-alpha11-bob-review.md) | Bob's review of v2.0.0-alpha.11: performance, rendering, architecture (report-only) |
-| [`v20-alpha11-dbuggy-review.md`](00-specs-and-reviews/v20-alpha11-dbuggy-review.md) | DBuggy's test report of v2.0.0-alpha.11: bugs, mobile UI, suggestions (report-only) |
+| [`biome-packs-v2-spec.md`](00-specs-and-reviews/biome-packs-v2-spec.md) | Biome Pack spec for 3 starter packs (Alaska, Southern Utah, Equatorial Rainforest), Nature (Plants / Animals) UI, Josh's locked decisions |
+| [`global-biome-classifications.md`](00-specs-and-reviews/global-biome-classifications.md) | Booky's biome classification research (IUCN GET 2.0, RESOLVE 2017, others) |
+| [`v20-alpha11-bob-review.md`](00-specs-and-reviews/v20-alpha11-bob-review.md) | Bob's report-only review of v2.0.0-alpha.11 |
+| [`v20-alpha11-dbuggy-review.md`](00-specs-and-reviews/v20-alpha11-dbuggy-review.md) | DBuggy's report-only test of v2.0.0-alpha.11 |
 
-### 01-resolve-14-biomes (Ready)
+### 01-resolve-14-biomes
 
 | File | What it is |
 |---|---|
-| [`BRIEF.md`](01-resolve-14-biomes/BRIEF.md) | Handoff brief: API, grid layout, how it plugs into `ecology.js`, test table, attribution |
-| [`biome-lookup.js`](01-resolve-14-biomes/biome-lookup.js) | Drop-in lookup (54 KB) with the grid embedded. `biomeAt(lat, lon)`, `nearestLandBiome(lat, lon, maxKm)`. Node `require` or browser `window.LandboxBiomes` |
+| [`BRIEF.md`](01-resolve-14-biomes/BRIEF.md) | API, grid layout, how it plugs into `ecology.js`, test table, attribution |
+| [`biome-lookup.js`](01-resolve-14-biomes/biome-lookup.js) | Drop-in lookup with the grid embedded: `biomeAt(lat, lon)`, `nearestLandBiome(lat, lon, maxKm)` |
 | [`resolve-14-biomes.json`](01-resolve-14-biomes/resolve-14-biomes.json) | Catalog of 16 ids: 0 Ocean, 1–14 RESOLVE biomes, 15 Rock & Ice |
 | [`biome-grid-025deg.bin`](01-resolve-14-biomes/biome-grid-025deg.bin) | Raw 0.25° grid, 1 byte per cell, 1440 × 720 |
-| [`verify-lookup.mjs`](01-resolve-14-biomes/verify-lookup.mjs) | Node test: `node verify-lookup.mjs` (14 of 14 test points match RESOLVE source) |
-| [`resolve-14-biomes-preview.png`](01-resolve-14-biomes/resolve-14-biomes-preview.png) | Preview map with legend and the 3 starter areas |
+| [`verify-lookup.mjs`](01-resolve-14-biomes/verify-lookup.mjs) | `node verify-lookup.mjs`: 14 of 14 test points match RESOLVE |
+| [`resolve-14-biomes-preview.png`](01-resolve-14-biomes/resolve-14-biomes-preview.png) | Preview map with legend |
 
 ![RESOLVE 14 biomes preview](01-resolve-14-biomes/resolve-14-biomes-preview.png)
 
-Note: in the brief's test table, Kinshasa and Timbuktu are both biome 7 (Tropical savanna) per the RESOLVE source. The "brief listed" column there shows earlier wrong expectations, not lookup errors.
+### 02-flora-research
 
-## How to hand off to ChatGPT Astra
+| File | What it is |
+|---|---|
+| [`flora-fungi-14-biomes.csv`](02-flora-research/flora-fungi-14-biomes.csv) | 215 species, 21 columns, incl. `resolve_realms`, `lat_min`, `lat_max`, `range_source_ref` |
+| [`flora-fungi-14-biomes.xlsx`](02-flora-research/flora-fungi-14-biomes.xlsx) | Same data (`Flora_Fungi` sheet) + `README_Schema` sheet |
+| [`global-14-biome-flora.json`](02-flora-research/global-14-biome-flora.json) | Machine-readable flora & fungi by biome id `"1"`–`"15"`, 3 tiers + fungi |
+| [`global-14-biome-flora-fungi.md`](02-flora-research/global-14-biome-flora-fungi.md) | Full reference, incl. a 3D modeling cheat sheet for reusable meshes |
+| [`global-biome-classifications.md`](02-flora-research/global-biome-classifications.md) | Same file as in 00, copied here for context |
 
-- Point Astra at this folder, `astra-handoffs/README.md` on GitHub, or the raw URLs, e.g. `https://raw.githubusercontent.com/Joshwake/landbox-demos/main/astra-handoffs/01-resolve-14-biomes/biome-lookup.js`. Start with `00-specs-and-reviews/biome-packs-v2-spec.md`, then `01-resolve-14-biomes/BRIEF.md`.
-- RESOLVE Ecoregions 2017 data is CC-BY 4.0. Keep the attribution: Dinerstein, E., Olson, D., Joshi, A., et al. (2017). An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm. BioScience, 67(6), 534-545.
-- Josh's Dec 19, 2026 decisions: panning into a new biome auto-switches the brush tray and defaults quietly; the Nature → Animals `Place` slider controls group / herd size (1 animal vs family/herd). The macro-biome backbone is still open: Josh asked to see RESOLVE 2017 and IUCN GET 2.0 skinned on a globe first, then chose RESOLVE 2017 as the working division for packet 01.
+Note: `cap_diameter_cm` is blank on the 171 non-fungi rows. That is expected; it applies to fungi only.
+
+### 03-flora-mushrooms-small-plants
+
+| File | What it is |
+|---|---|
+| [`models.js`](03-flora-mushrooms-small-plants/models.js) | ES module: `FLORA_CATALOG`, `buildFloraGeometryData`, `buildThreeBufferGeometry`, `toLandboxGrovesInterleaved` |
+| [`README.md`](03-flora-mushrooms-small-plants/README.md) | Model list, usage, biome tags (Bob's own label: "Packet #2") |
+| [`verify-models.mjs`](03-flora-mushrooms-small-plants/verify-models.mjs) | `node verify-models.mjs` |
+
+### 04-small-animals
+
+| File | What it is |
+|---|---|
+| [`models.js`](04-small-animals/models.js) | ES module: `SMALL_ANIMAL_CATALOG`, `buildSmallAnimalGeometryData`, `buildThreeBufferGeometry`, `toLandboxGrovesInterleaved` |
+| [`README.md`](04-small-animals/README.md) | Model list, usage, biome/realm/habitat tags (Bob's own label: "Packet #3") |
+| [`verify-models.mjs`](04-small-animals/verify-models.mjs) | `node verify-models.mjs` |
+
+### 05-animal-behavior-and-ranges
+
+| File | What it is |
+|---|---|
+| [`animals-behavior-ranges.csv`](05-animal-behavior-and-ranges/animals-behavior-ranges.csv) | 112 species, 24 columns: size class, guild, biomes, realms, lat/elev range, microhabitat, diet, predator/prey, group size, activity, roaming, seasonality |
+| [`animals-behavior-ranges.xlsx`](05-animal-behavior-and-ranges/animals-behavior-ranges.xlsx) | Same data (`Animals` sheet) + `README_Schema` sheet |
+| [`global-14-biome-animal-behavior.md`](05-animal-behavior-and-ranges/global-14-biome-animal-behavior.md) | Full reference by biome, incl. the 6-layer NPC behavior state machine (§2) |
+
+Note: some research files cite box paths such as `/workspace/projects/astra-handoffs/04-animal-behavior-and-ranges/`. In this bundle that folder is `05-animal-behavior-and-ranges/`, and `02-flora-research/` here holds the same files.
+
+## Implementation brief for ChatGPT Astra
+
+### Locked UX rules (Josh, Dec 19, 2026)
+
+- **`Nature` tool:** `Forest` displays as `Nature`. A stacked **`Plants` / `Animals`** toggle sits on the left of the tray, `Tweak` on the right. Keep the internal `Forest` stroke kind so old saves load.
+- **Auto-switch:** When the user pans into a new biome, switch the brush tray and defaults quietly.
+- **`Place` slider (Nature → Animals):** Controls **group / herd size** (1 animal vs family/herd, e.g. bear + cubs).
+- **Units:** Temperatures in °F first, °C muted. Metric everywhere else.
+
+### Asset split
+
+| Who | Scope | Where |
+|---|---|---|
+| Bob (done) | 30 mushrooms & small plants | `03-flora-mushrooms-small-plants/` |
+| Bob (done) | 30 small animals | `04-small-animals/` |
+| ChatGPT Astra | 57 large animals (`size_class` = `large`) | Filter [`animals-behavior-ranges.csv`](05-animal-behavior-and-ranges/animals-behavior-ranges.csv) |
+| ChatGPT Astra | 6-layer NPC behavior state machine | [`global-14-biome-animal-behavior.md`](05-animal-behavior-and-ranges/global-14-biome-animal-behavior.md) §2 |
+
+Both Bob libraries expose `toLandboxGrovesInterleaved` for Landbox's `groves.js` / `plants.js` mesh format.
+
+### Globe species range overlays
+
+Josh wants to zoom out to the globe and toggle overlays showing where each plant or animal lives.
+
+- Initial bounding mask: intersect `resolve_realms` + `lat_min`/`lat_max` + `resolve_biome_ids` (flora: `biome_id`) from both spreadsheets.
+- Use the 01 lookup grid (`biomeAt`) to test each cell's biome.
+- Optional later: simplified IUCN/GBIF range polygons for narrow endemics.
+
+### Optional tuning flags (open, Josh has not decided)
+
+1. **Range mask:** bounding mask (realms + latitude + biome) vs IUCN/GBIF polygons for narrow endemics.
+2. **Large raptors:** keep Bald eagle, Harpy eagle, Andean condor in Astra's `large` bucket, or move them to Bob's bird pipeline. Bob's small-animal library already includes a `bald-eagle` model.
+3. **TimeKeeper Ice Age:** shift `lat_min`/`lat_max` dynamically as ice expands, or use modern ranges only.
+
+Other open research questions from Booky (flora): reserve Tier 2 tray slots for mushrooms vs a moisture-triggered scatter layer; exaggerate tiny fungi or keep micro-clumps; continent sub-packs inside broad biomes.
+
+## Attribution
+
+RESOLVE Ecoregions 2017 data is CC-BY 4.0. Keep the credit: Dinerstein, E., Olson, D., Joshi, A., et al. (2017). An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm. BioScience, 67(6), 534-545.
+
+Raw file example: `https://raw.githubusercontent.com/Joshwake/landbox-demos/main/astra-handoffs/01-resolve-14-biomes/biome-lookup.js`
