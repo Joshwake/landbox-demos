@@ -1,0 +1,219 @@
+{
+  "title": "RESOLVE Ecoregions 2017 - 14 terrestrial biomes (+ Ocean, Rock and Ice) for Landbox",
+  "source": "RESOLVE Ecoregions 2017 shapefile, https://storage.googleapis.com/teow2016/Ecoregions2017.zip",
+  "sourceSha256": "be36d6209e443038d02e309f0447c6e7f2a62f5fe60c605ffe90d064952f2a60",
+  "license": "CC-BY 4.0",
+  "attribution": "Dinerstein et al., 2017, BioScience - An Ecoregion-Based Approach to Protecting Half the Terrestrial Realm. RESOLVE Ecoregions 2017. CC-BY 4.0.",
+  "shapefileRecords": 847,
+  "ecoregions": 846,
+  "grid": {
+    "file": "biome-grid-025deg.bin",
+    "width": 1440,
+    "height": 720,
+    "cellDeg": 0.25,
+    "dtype": "uint8",
+    "order": "row-major, north to south, west to east",
+    "cellRule": "cell value = biome at the cell centre",
+    "latRange": [
+      90,
+      -90
+    ],
+    "lonRange": [
+      -180,
+      180
+    ],
+    "approxCellKmAtEquator": 27.8
+  },
+  "landPercentNote": "landPercent = share of land area (ids 1-15), area-weighted by cos(latitude) from the 0.25 deg grid.",
+  "biomes": [
+    {
+      "id": 0,
+      "resolveNum": null,
+      "name": "Ocean / unmapped water",
+      "shortName": "Ocean",
+      "color": "#DCE9F2",
+      "ecoregionCount": 0,
+      "gridCells": 694909,
+      "landPercent": 0.0,
+      "suggestedFuturePack": "Ocean / coast - marine packs later (MEOW), out of scope for land packs"
+    },
+    {
+      "id": 1,
+      "resolveNum": 1,
+      "name": "Tropical & Subtropical Moist Broadleaf Forests",
+      "shortName": "Tropical moist forest",
+      "color": "#38A700",
+      "ecoregionCount": 230,
+      "gridCells": 26126,
+      "landPercent": 13.38,
+      "starterPacks": [
+        "equatorial-rainforest"
+      ]
+    },
+    {
+      "id": 2,
+      "resolveNum": 2,
+      "name": "Tropical & Subtropical Dry Broadleaf Forests",
+      "shortName": "Tropical dry forest",
+      "color": "#CCCD65",
+      "ecoregionCount": 56,
+      "gridCells": 5224,
+      "landPercent": 2.65,
+      "suggestedFuturePack": "Tropical dry forest (e.g. western Madagascar, Chiquitano / Gran Chaco edge)"
+    },
+    {
+      "id": 3,
+      "resolveNum": 3,
+      "name": "Tropical & Subtropical Coniferous Forests",
+      "shortName": "Tropical conifer forest",
+      "color": "#88CE66",
+      "ecoregionCount": 15,
+      "gridCells": 944,
+      "landPercent": 0.46,
+      "suggestedFuturePack": "Tropical conifer forest (e.g. Sierra Madre pine-oak, Mexico)"
+    },
+    {
+      "id": 4,
+      "resolveNum": 4,
+      "name": "Temperate Broadleaf & Mixed Forests",
+      "shortName": "Temperate broadleaf forest",
+      "color": "#00734C",
+      "ecoregionCount": 83,
+      "gridCells": 23143,
+      "landPercent": 8.59,
+      "suggestedFuturePack": "Temperate broadleaf & mixed forest (e.g. eastern North America or western Europe)"
+    },
+    {
+      "id": 5,
+      "resolveNum": 5,
+      "name": "Temperate Conifer Forests",
+      "shortName": "Temperate conifer forest",
+      "color": "#458970",
+      "ecoregionCount": 47,
+      "gridCells": 7093,
+      "landPercent": 2.56,
+      "starterPacks": [
+        "alaska"
+      ]
+    },
+    {
+      "id": 6,
+      "resolveNum": 6,
+      "name": "Boreal Forests/Taiga",
+      "shortName": "Boreal forest / Taiga",
+      "color": "#7AB6F5",
+      "ecoregionCount": 26,
+      "gridCells": 40455,
+      "landPercent": 10.49,
+      "starterPacks": [
+        "alaska"
+      ]
+    },
+    {
+      "id": 7,
+      "resolveNum": 7,
+      "name": "Tropical & Subtropical Grasslands, Savannas & Shrublands",
+      "shortName": "Tropical savanna",
+      "color": "#FEAA01",
+      "ecoregionCount": 58,
+      "gridCells": 28720,
+      "landPercent": 14.61,
+      "suggestedFuturePack": "Tropical savanna (e.g. East African savanna / Serengeti)"
+    },
+    {
+      "id": 8,
+      "resolveNum": 8,
+      "name": "Temperate Grasslands, Savannas & Shrublands",
+      "shortName": "Temperate grassland",
+      "color": "#FEFF73",
+      "ecoregionCount": 48,
+      "gridCells": 19196,
+      "landPercent": 7.23,
+      "suggestedFuturePack": "Temperate grassland (e.g. North American Great Plains)"
+    },
+    {
+      "id": 9,
+      "resolveNum": 9,
+      "name": "Flooded Grasslands & Savannas",
+      "shortName": "Flooded grassland",
+      "color": "#BEE7FF",
+      "ecoregionCount": 25,
+      "gridCells": 1689,
+      "landPercent": 0.79,
+      "suggestedFuturePack": "Flooded grassland (e.g. Pantanal, Sudd)"
+    },
+    {
+      "id": 10,
+      "resolveNum": 10,
+      "name": "Montane Grasslands & Shrublands",
+      "shortName": "Montane grassland",
+      "color": "#D6C39D",
+      "ecoregionCount": 46,
+      "gridCells": 7549,
+      "landPercent": 3.34,
+      "suggestedFuturePack": "Montane grassland & shrubland (e.g. Andean puna / Tibetan Plateau)"
+    },
+    {
+      "id": 11,
+      "resolveNum": 11,
+      "name": "Tundra",
+      "shortName": "Tundra",
+      "color": "#9ED7C2",
+      "ecoregionCount": 51,
+      "gridCells": 31787,
+      "landPercent": 5.81,
+      "starterPacks": [
+        "alaska"
+      ]
+    },
+    {
+      "id": 12,
+      "resolveNum": 12,
+      "name": "Mediterranean Forests, Woodlands & Scrub",
+      "shortName": "Mediterranean",
+      "color": "#FE0000",
+      "ecoregionCount": 40,
+      "gridCells": 5285,
+      "landPercent": 2.26,
+      "suggestedFuturePack": "Mediterranean (e.g. California chaparral or Mediterranean basin)"
+    },
+    {
+      "id": 13,
+      "resolveNum": 13,
+      "name": "Deserts & Xeric Shrublands",
+      "shortName": "Desert & xeric shrub",
+      "color": "#CC6767",
+      "ecoregionCount": 102,
+      "gridCells": 39816,
+      "landPercent": 17.99,
+      "starterPacks": [
+        "southern-utah"
+      ]
+    },
+    {
+      "id": 14,
+      "resolveNum": 14,
+      "name": "Mangroves",
+      "shortName": "Mangroves",
+      "color": "#FE01C4",
+      "ecoregionCount": 19,
+      "gridCells": 455,
+      "landPercent": 0.23,
+      "suggestedFuturePack": "Mangroves (e.g. Sundarbans)"
+    },
+    {
+      "id": 15,
+      "resolveNum": 98,
+      "name": "Rock and Ice",
+      "shortName": "Rock and Ice",
+      "color": "#E2E2E0",
+      "ecoregionCount": 1,
+      "gridCells": 104409,
+      "landPercent": 9.62,
+      "resolveBiomeNumInFile": 11,
+      "resolveBiomeNameInFile": "N/A",
+      "note": "Single shapefile record ECO_NAME=\"Rock and Ice\", BIOME_NUM=11, BIOME_NAME=\"N/A\", ECO_ID=0. Remapped to id 15.",
+      "suggestedFuturePack": "Polar ice & rock (e.g. Greenland ice sheet, Antarctica) - mostly no flora; optional"
+    }
+  ]
+}
