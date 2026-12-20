@@ -68,6 +68,47 @@ Rules:
 - alpha.12 works around this with Math.min(14, d.plant) in the packed word and stores the real ID in d.bed.modelId. It validates bed.modelId === d.plant.
 - Consequence: species 26+ must be identified through bed.modelId (or a new field), not the packed bits. Astra should treat bed.modelId as the authoritative species ID for all packs.
 
+### 1.5 Border Hysteresis & Smooth Ecotone Blending
+
+Added Dec 19, 2026, 10:49 PM AKST. Josh: "yes. exe". Spec only. No production changes. Closes the two border gaps left by the quiet auto-switch decision (see Locked Decisions): tray flicker on biome edges, and hard seams in Native / auto-populated flora.
+
+Two separate problems, two separate fixes:
+- **UI trays** need hysteresis, so panning along a border does not make the tray flicker.
+- **The map itself** needs smooth blending, so flora and fauna cross a border gradually instead of switching on a hard line.
+
+#### A. UI tray hysteresis (anti-flicker on pan/zoom)
+
+1. **Never mid-stroke.** Never auto-switch trays or brush defaults while a pointer or brush stroke is active. If a switch becomes due during a stroke, hold it until the stroke ends.
+2. **Spatial deadband + dwell timer.** Switch only when one of these is true:
+   - The camera target has moved into the new biome by at least **20% of viewport width** (tunable range 15–25%), or
+   - The camera has stayed in the new biome for **≥ 600 ms** after pan/zoom settles.
+3. **Elevation deadband.** On upland splits (e.g. Southern Utah's 2,080 m canyon / upland split), apply a **±75 m** hysteresis band. Crossing 2,080 m going up switches at 2,155 m; coming back down switches at 2,005 m. Panning along a rim then never thrashes trays.
+4. **Manual lock.** A `Lock biome tray` toggle, and the existing manual region override (§1.1 detection order step 1), pause auto-switching until cleared. Manual pick still wins.
+5. Hysteresis changes only **when** the tray switches. It does not change what the tray shows once switched (§1.1, §2.2).
+
+#### B. Smooth ecotone blending (Native / auto-populated flora)
+
+1. **Ecotone zone instead of a hard seam.** Replace binary biome borders with a distance-weighted transition zone. Default width is configurable: **15–50 km** horizontal, which is about **1–3 grid cells** on the 0.25° RESOLVE grid (one cell is about 28 km north–south). Add a **±150 m** vertical elevation band around elevation splits.
+2. **Blend weight.** For a point inside the zone, let d be the distance from the zone edge on biome A's side, from 0 (all A) to blendWidth (all B). Blend weight w = smoothstep(0, 1, d / blendWidth). Species probability = (1 − w) × A table + w × B table. Native brush and auto-populated stands then mix both biomes' species across the border.
+3. **Organic edge.** Add low-frequency simplex or value noise jitter to d before computing w, so the transition edge looks organic, not geometric. Keep the noise seeded per world so the same world always blends the same way.
+4. **Per-site environmental gating.** Modulate blended species weights by local elevation, slope, temperature (°F first, °C muted), moisture, and water proximity. Read these envelopes from Booky's biogeography data: `02-flora-research`, `05-animal-behavior-and-ranges`, `08-aquatic-and-regional-ecology`. This lets riparian corridors, alpine pockets, and coastal transitions emerge naturally.
+5. **Saved-stroke rule unchanged.** Blending affects only new Native strokes and auto-population. Already-painted strokes stay immutable through `bed.modelId` (§1.3, §1.4). Panning across a border never rewrites planted flora.
+
+#### C. Fauna border roaming
+
+- Animals near a biome border use a soft habitat suitability falloff (the same ecotone blend as B) combined with their **home-range leash** from `05-animal-behavior-and-ranges`.
+- Wildlife can wander into ecotones naturally. It does not bounce off an invisible biome seam.
+
+#### D. Tweak → Advanced test controls
+
+Per Josh's Dec 14 rule, expose uncertain tuning values in the brush's Tweak sheet so Josh can try values himself.
+
+| Control | Type | Default | Range |
+|---|---|---|---|
+| Ecotone blend width | Slider | 25 km / ±150 m vertical | 0–80 km |
+| Tray switch delay | Slider | 600 ms | 0–2000 ms |
+| Lock biome tray | Toggle | Off | On / Off |
+
 ---
 
 ## 2. Biome Pack schema
@@ -502,3 +543,6 @@ Howler monkeys eat leaves and fruit. They sit under grazers only for the 4-guild
 ## RESOLVE 14-biome packet (Landbox, Dec 19, 2026)
 - Josh picked "Divide the globe by RESOLVE's 14 biomes now + build the compact lookup table for Astra" (Dec 19). Astra Handoff Packet #1 is at `/workspace/projects/astra-handoffs/01-resolve-14-biomes/` (catalog, 0.25° grid, `biome-lookup.js`, test, preview, brief).
 - Backbone status: RESOLVE 2017 is the working backbone for this packet. Josh has not explicitly locked it over IUCN GET 2.0; earlier the same day he asked to see both skinned on a globe first. Treat "LOCKED" as unconfirmed until Josh says so.
+
+## Locked Decisions (Josh, 2026-12-19 10:49 PM AKST)
+- **Border hysteresis & smooth ecotone blending:** Josh answered "yes. exe" to adding a border hysteresis and smooth ecotone blending spec for Astra. See §1.5: tray anti-flicker rules (never mid-stroke, 20% viewport deadband or ≥ 600 ms dwell, ±75 m elevation band, Lock biome tray), distance-weighted ecotone blending with environmental gating, soft fauna border roaming, and three Tweak → Advanced test controls. Spec only; production build still needs Astra / Josh.
