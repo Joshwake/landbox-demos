@@ -1,0 +1,3728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Landbox v2.0 · Water &amp; Particle Research Sandbox</title>
+<style>
+  :root {
+    --bg: #0c1622;
+    --panel: rgba(13, 23, 36, 0.84);
+    --panel-border: rgba(140, 205, 255, 0.22);
+    --text: #eef6ff;
+    --muted: #98b4cc;
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --danger: #f87171;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    user-select: none; touch-action: none;
+  }
+  #glcanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    cursor: crosshair;
+  }
+  #glcanvas.orbit-mode { cursor: grab; }
+  #glcanvas.orbit-mode:active { cursor: grabbing; }
+  .top-bar {
+    position: fixed; top: 10px; left: 10px; right: 10px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 8px; pointer-events: none; z-index: 20;
+  }
+  .hud-card {
+    pointer-events: auto;
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 7px 11px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.32);
+  }
+  .brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+  .brand-title { font-weight: 700; font-size: 13px; letter-spacing: 0.2px; white-space: nowrap; }
+  .brand-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+    background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35);
+    white-space: nowrap;
+  }
+  .hud-toggle-btn {
+    display: none; background: transparent; border: none; color: var(--muted);
+    font-size: 12px; cursor: pointer; padding: 0 2px;
+  }
+  .metrics-grid {
+    display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 5px;
+    font-size: 11px; font-variant-numeric: tabular-nums;
+  }
+  .metric { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+  .metric .k { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .metric .v { color: var(--text); font-weight: 600; }
+  .metric .v.good { color: var(--green); }
+  .top-actions { pointer-events: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .btn {
+    appearance: none; border: 1px solid var(--panel-border);
+    background: var(--panel); color: var(--text);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:hover { border-color: rgba(140,205,255,0.5); background: rgba(22, 39, 58, 0.92); }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold {
+    background: linear-gradient(135deg, rgba(245,158,11,0.92), rgba(217,119,6,0.92));
+    border-color: rgba(253,224,71,0.5); color: #111827; font-weight: 700;
+  }
+  .btn-gold:hover { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+  .btn-active { background: rgba(56,189,248,0.24); border-color: var(--accent); color: #e0f2fe; }
+  #demoBanner {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    background: rgba(245, 158, 11, 0.94); color: #111827;
+    font-weight: 700; font-size: 12px; padding: 6px 14px; border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35); z-index: 25;
+    display: none; white-space: nowrap; pointer-events: none;
+  }
+  #splitDivider {
+    position: fixed; top: 0; bottom: 0; left: 50%; width: 2px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 12px rgba(0,0,0,0.7);
+    z-index: 15; display: none; pointer-events: none;
+  }
+  #splitHandle {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(13, 23, 36, 0.92); color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.85); border-radius: 999px;
+    padding: 5px 10px; font-size: 11px; font-weight: 700;
+    cursor: ew-resize; z-index: 16; display: none; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.45); pointer-events: auto;
+  }
+  .drawer {
+    position: fixed; top: 58px; right: 10px; width: 266px;
+    max-height: calc(100vh - 134px); overflow-y: auto;
+    background: var(--panel);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: 14px;
+    padding: 11px 12px; z-index: 20;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .drawer.hidden { opacity: 0; pointer-events: none; transform: translateX(16px); }
+  .sec { margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid rgba(148,163,184,0.16); }
+  .sec:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .sec-title {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .seg-row { display: grid; gap: 4px; }
+  .seg-3 { grid-template-columns: repeat(3, 1fr); }
+  .seg-2 { grid-template-columns: repeat(2, 1fr); }
+  .seg-btn {
+    appearance: none; border: 1px solid rgba(148,163,184,0.22);
+    background: rgba(15, 28, 44, 0.72); color: var(--muted);
+    border-radius: 8px; padding: 6px 4px; font-size: 11px; font-weight: 600;
+    cursor: pointer; text-align: center; line-height: 1.2;
+  }
+  .seg-btn.active { background: rgba(56,189,248,0.22); border-color: var(--accent); color: #fff; }
+  .check-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; margin-top: 7px; cursor: pointer; }
+  .check-row input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .slider-row { margin-top: 7px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px; }
+  .slider-head span:last-child { color: #7dd3fc; font-variant-numeric: tabular-nums; font-weight: 600; }
+  input[type="range"] { width: 100%; height: 4px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .hint-txt { font-size: 10.5px; color: var(--muted); line-height: 1.35; margin-top: 5px; }
+  .dock-wrap {
+    position: fixed; bottom: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: center; pointer-events: none; z-index: 20;
+  }
+  .dock {
+    pointer-events: auto; display: flex; align-items: center; gap: 5px;
+    background: var(--panel);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--panel-border); border-radius: 14px;
+    padding: 6px 8px; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+  }
+  .dock::-webkit-scrollbar { display: none; }
+  .tool-btn {
+    appearance: none; border: 1px solid rgba(148,163,184,0.18);
+    background: rgba(15, 28, 44, 0.72); color: var(--text);
+    border-radius: 10px; padding: 6px 9px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .tool-btn:hover { border-color: rgba(140,205,255,0.45); }
+  .tool-btn.active { background: rgba(56,189,248,0.28); border-color: var(--accent); color: #fff; box-shadow: 0 0 0 1px rgba(56,189,248,0.35); }
+  .tool-btn.orbit-active { background: rgba(52,211,153,0.24); border-color: var(--green); color: #ecfdf5; }
+  .dock-sep { width: 1px; height: 24px; background: rgba(148,163,184,0.25); flex-shrink: 0; margin: 0 2px; }
+  @media (max-width: 640px) {
+    .top-bar { top: 8px; left: 8px; right: 8px; gap: 6px; }
+    .hud-card { padding: 6px 9px; max-width: 55vw; }
+    .brand-title { font-size: 11.5px; }
+    .brand-badge { display: none; }
+    .hud-toggle-btn { display: inline-block; }
+    .metrics-grid.compact .metric.extra { display: none; }
+    .btn { padding: 6px 8px; font-size: 11px; }
+    .btn .hide-sm { display: none; }
+    .drawer { top: 54px; right: 8px; left: 8px; width: auto; max-height: calc(100vh - 134px); }
+    .dock-wrap { bottom: 8px; left: 8px; right: 8px; }
+    .tool-btn { padding: 7px 8px; font-size: 11px; }
+    #demoBanner { top: 54px; font-size: 11px; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+  }
+</style>
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+<div id="splitDivider"></div>
+<div id="splitHandle" title="Drag left or right to compare water shaders">◀ Stylized RPG | Fast Mobile ▶</div>
+<div id="demoBanner"></div>
+<div class="top-bar">
+  <div class="hud-card" id="hudCard">
+    <div class="brand-row">
+      <span class="brand-title">Landbox · Water &amp; Particles</span>
+      <span class="brand-badge">v2.0 Research</span>
+      <button class="hud-toggle-btn" id="hudToggleBtn" aria-label="Toggle telemetry">▾</button>
+    </div>
+    <div class="metrics-grid compact" id="metricsGrid">
+      <div class="metric"><span class="k">FPS</span><span class="v good" id="mFps">60</span></div>
+      <div class="metric extra"><span class="k">Frame</span><span class="v" id="mFrame">0.0ms</span></div>
+      <div class="metric"><span class="k">Sim</span><span class="v" id="mSim">0.0ms</span></div>
+      <div class="metric extra"><span class="k">Render</span><span class="v" id="mRen">0.0ms</span></div>
+      <div class="metric extra"><span class="k">Water</span><span class="v" id="mWet">0</span></div>
+      <div class="metric"><span class="k">Salmon</span><span class="v" id="mFish">0</span></div>
+      <div class="metric extra"><span class="k">Particles</span><span class="v" id="mPart">0</span></div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-gold" id="btnDamDemo" title="Automated sequence: Pour -> Build Dam -> Add Salmon -> Break Dam">▶ <span class="hide-sm">Dam-Break </span>Demo</button>
+    <button class="btn" id="btnReset" title="Reset miniature landscape">↺ <span class="hide-sm">Reset</span></button>
+    <button class="btn" id="btnDrawer" title="Toggle controls drawer">⚙ <span class="hide-sm">Controls</span></button>
+  </div>
+</div>
+<aside class="drawer" id="drawer">
+  <div class="sec">
+    <div class="sec-title"><span>1. Water Rendering</span><span id="lblRenderMode">Mode A</span></div>
+    <div class="seg-row seg-3" id="renderModeGroup">
+      <button class="seg-btn active" data-mode="0">A · Stylized<br>RPG (Rec)</button>
+      <button class="seg-btn" data-mode="1">B · Fast<br>Mobile</button>
+      <button class="seg-btn" data-mode="2">C · Optical<br>Refract</button>
+    </div>
+    <label class="check-row"><span>Split-Screen Compare Wipe</span><input type="checkbox" id="chkSplit" /></label>
+    <div id="splitRightWrap" style="display:none; margin-top:6px;">
+      <div class="sec-title" style="margin-bottom:4px;"><span>Right Side Shader</span></div>
+      <div class="seg-row seg-3" id="renderRightGroup">
+        <button class="seg-btn" data-mode="0">A · RPG</button>
+        <button class="seg-btn active" data-mode="1">B · Mobile</button>
+        <button class="seg-btn" data-mode="2">C · Optical</button>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-title"><span>2. Hydrology &amp; Erosion</span><span id="lblSimMode">Pipe</span></div>
+    <div class="seg-row seg-2" id="simModeGroup">
+      <button class="seg-btn active" data-sim="pipe">Sim A · Virtual-Pipe</button>
+      <button class="seg-btn" data-sim="cellular">Sim B · Fast Cellular</button>
+    </div>
+    <label class="check-row"><span>Hydraulic Erosion &amp; Carving</span><input type="checkbox" id="chkErosion" checked /></label>
+  </div>
+  <div class="sec">
+    <div class="sec-title"><span>3. Weather &amp; Particles</span></div>
+    <div class="seg-row seg-3" id="weatherGroup">
+      <button class="seg-btn active" data-weather="clear">☀ Clear</button>
+      <button class="seg-btn" data-weather="rain">🌧 Rain</button>
+      <button class="seg-btn" data-weather="snow">❄ Snow</button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-title"><span>4. Live Tuning</span></div>
+    <div class="slider-row"><div class="slider-head"><span>Brush Size</span><span id="vSize">2.6</span></div><input type="range" id="sSize" min="1.0" max="5.5" step="0.1" value="2.6" /></div>
+    <div class="slider-row"><div class="slider-head"><span>Brush Strength</span><span id="vStrength">1.2</span></div><input type="range" id="sStrength" min="0.3" max="2.4" step="0.1" value="1.2" /></div>
+    <div class="slider-row"><div class="slider-head"><span>Water Clarity</span><span id="vClarity">1.0</span></div><input type="range" id="sClarity" min="0.4" max="1.6" step="0.05" value="1.0" /></div>
+    <div class="slider-row"><div class="slider-head"><span>Underwater Caustics</span><span id="vCaustics">1.0</span></div><input type="range" id="sCaustics" min="0.0" max="1.8" step="0.05" value="1.0" /></div>
+    <div class="slider-row"><div class="slider-head"><span>Foam &amp; Spray</span><span id="vFoam">1.0</span></div><input type="range" id="sFoam" min="0.0" max="1.8" step="0.05" value="1.0" /></div>
+    <div class="slider-row"><div class="slider-head"><span>Erosion Rate</span><span id="vErosion">0.45</span></div><input type="range" id="sErosion" min="0.0" max="1.2" step="0.05" value="0.45" /></div>
+    <div class="hint-txt">Left-drag to paint brush · Right-drag / 2-finger / Orbit button to rotate · Wheel / pinch to zoom</div>
+  </div>
+</aside>
+<div class="dock-wrap">
+  <div class="dock" id="brushDock">
+    <button class="tool-btn" id="btnOrbitToggle" title="Toggle between Painting and Orbiting camera">🎥 Orbit</button>
+    <div class="dock-sep"></div>
+    <button class="tool-btn active" data-tool="pour">💧 Pour</button>
+    <button class="tool-btn" data-tool="drain">🧽 Drain</button>
+    <button class="tool-btn" data-tool="flood">🌊 Flood</button>
+    <button class="tool-btn" data-tool="carve">⛏ Carve</button>
+    <button class="tool-btn" data-tool="spring">⛲ Spring</button>
+    <button class="tool-btn" data-tool="dam">🧱 Dam</button>
+    <button class="tool-btn" data-tool="breakDam">💥 Break</button>
+    <button class="tool-btn" data-tool="fish">🐟 Fish</button>
+  </div>
+</div>
+<script>
+"use strict";
+(() => {
+// === MODULE 1: water-sim.js ===
+/**
+ * Landbox v2.0 — Water & Hydraulic Erosion Simulation Module
+ * Astra Handoff Packet #7 (07-water-and-particles)
+ *
+ * Zero-dependency ES module implementing:
+ *  - Sim Mode A ("pipe"): Virtual-Pipe Shallow Water Equations (momentum, waves,
+ *    waterfalls, dam-break surges, real-time hydraulic erosion & deposition)
+ *  - Sim Mode B ("cellular"): Fast Cellular Gradient Flow (ultra-lightweight fallback)
+ *  - Shared 96x96 stylized fantasy RPG miniature diorama (mountain peak, waterfall
+ *    cliff, plunge pools, meandering valley river, lake basin, coastal estuary & ocean)
+ *  - 8 interactive water brushes + automated Dam-Break demo sequence
+ */
+const GRID_SIZE = 96;
+const WORLD_SIZE = 44; // world units (-22..+22)
+const CELL_SIZE = WORLD_SIZE / (GRID_SIZE - 1);
+const OCEAN_LEVEL = 1.45;
+const MAX_WATER_DEPTH = 9.0;
+const MIN_TERRAIN_HEIGHT = -2.8;
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+function smoothstep(e0, e1, x) {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+// Deterministic 2D value noise + fBm for natural rocky ridges without Math.random()
+function hash2(ix, iz) {
+  let n = Math.imul(ix, 374761393) + Math.imul(iz, 668265263);
+  n = (n ^ (n >>> 13)) * 1274126177;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+}
+
+function noise2(x, z) {
+  const ix = Math.floor(x);
+  const iz = Math.floor(z);
+  const fx = x - ix;
+  const fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx);
+  const uz = fz * fz * (3 - 2 * fz);
+  const a = hash2(ix, iz);
+  const b = hash2(ix + 1, iz);
+  const c = hash2(ix, iz + 1);
+  const d = hash2(ix + 1, iz + 1);
+  return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+}
+
+function fbm(x, z, octaves = 4) {
+  let v = 0;
+  let amp = 0.5;
+  let freq = 1.0;
+  for (let i = 0; i < octaves; i++) {
+    v += amp * (noise2(x * freq, z * freq) * 2 - 1);
+    freq *= 2.04;
+    amp *= 0.5;
+  }
+  return v;
+}
+
+/** Distance from point (x,z) to segment (ax,az)-(bx,bz) */
+function distToSeg(x, z, ax, az, bx, bz) {
+  const vx = bx - ax;
+  const vz = bz - az;
+  const wx = x - ax;
+  const wz = z - az;
+  const len2 = vx * vx + vz * vz;
+  const t = len2 > 1e-6 ? clamp((wx * vx + wz * vz) / len2, 0, 1) : 0;
+  const dx = x - (ax + vx * t);
+  const dz = z - (az + vz * t);
+  return Math.hypot(dx, dz);
+}
+class WaterSimulation {
+  constructor(gridSize = GRID_SIZE) {
+    this.N = gridSize;
+    this.count = gridSize * gridSize;
+    this.worldSize = WORLD_SIZE;
+    this.cellSize = WORLD_SIZE / (gridSize - 1);
+    this.oceanLevel = OCEAN_LEVEL;
+
+    // Heightfield & hydrology buffers
+    this.terrain = new Float32Array(this.count);
+    this.initialTerrain = new Float32Array(this.count);
+    this.dam = new Float32Array(this.count);
+    this.water = new Float32Array(this.count);
+    this.sediment = new Float32Array(this.count);
+    this.sedimentTmp = new Float32Array(this.count);
+
+    // Virtual-pipe outflow fluxes (Left, Right, Top/North, Bottom/South)
+    this.fluxL = new Float32Array(this.count);
+    this.fluxR = new Float32Array(this.count);
+    this.fluxT = new Float32Array(this.count);
+    this.fluxB = new Float32Array(this.count);
+
+    // Derived velocity, foam, wetness
+    this.velX = new Float32Array(this.count);
+    this.velZ = new Float32Array(this.count);
+    this.foam = new Float32Array(this.count);
+    this.wetness = new Float32Array(this.count);
+    this.waterTmp = new Float32Array(this.count);
+
+    // Simulation parameters (all live-tunable)
+    this.simMode = "pipe"; // "pipe" | "cellular"
+    this.gravity = 9.8;
+    this.damping = 0.992;
+    this.evaporation = 0.00018;
+    this.erosionEnabled = true;
+    this.erosionRate = 0.45;
+    this.rainIntensity = 0.0; // set by weather mode ("rain" -> ~0.35)
+    this.simTime = 0;
+
+    // Persistent mountain springs
+    this.springs = [];
+
+    // Events emitted during each step for particles & ripples
+    this.events = [];
+
+    // Dirty flag for terrain mesh upload
+    this.terrainDirty = true;
+
+    // Live telemetry
+    this.wetCellCount = 0;
+    this.totalWaterVolume = 0;
+    this.totalEroded = 0;
+    this.waterfallCellCount = 0;
+    this.lastStepMs = 0;
+
+    // Automated Dam-Break Demo sequence state
+    this.demoSequence = null;
+
+    // Static environment prop placements (pines & boulders) generated with landscape
+    this.props = [];
+
+    this.resetMap();
+  }
+
+  idx(gx, gz) {
+    return gz * this.N + gx;
+  }
+
+  gridToWorldX(gx) {
+    return (gx / (this.N - 1) - 0.5) * this.worldSize;
+  }
+
+  gridToWorldZ(gz) {
+    return (gz / (this.N - 1) - 0.5) * this.worldSize;
+  }
+
+  worldToGridX(wx) {
+    return ((wx / this.worldSize) + 0.5) * (this.N - 1);
+  }
+
+  worldToGridZ(wz) {
+    return ((wz / this.worldSize) + 0.5) * (this.N - 1);
+  }
+
+  /**
+   * Generate the shared stylized fantasy RPG miniature landscape:
+   *  - Snow-capped alpine mountain peak & glacial cirque (NW)
+   *  - Steep rocky waterfall cliff & cascading plunge pools
+   *  - Meandering lush green valley river
+   *  - Crystal alpine lake basin + natural dam chokepoint
+   *  - Coastal estuary & turquoise-to-indigo ocean bay (SE/S)
+   */
+  resetMap() {
+    const N = this.N;
+    this.dam.fill(0);
+    this.water.fill(0);
+    this.sediment.fill(0);
+    this.fluxL.fill(0);
+    this.fluxR.fill(0);
+    this.fluxT.fill(0);
+    this.fluxB.fill(0);
+    this.velX.fill(0);
+    this.velZ.fill(0);
+    this.foam.fill(0);
+    this.wetness.fill(0);
+    this.events.length = 0;
+    this.totalEroded = 0;
+    this.demoSequence = null;
+
+    // River path control points (world coords)
+    // Upper cirque -> waterfall lip -> plunge pool -> meandering valley -> lake -> gorge -> bay
+    const riverPts = [
+      [-12.5, -13.0, 7.6, 2.3], // 0: alpine cirque
+      [-8.5, -9.8, 7.1, 1.8],   // 1: waterfall lip
+      [-5.6, -7.2, 4.1, 2.6],   // 2: plunge pool 1
+      [-2.2, -4.6, 3.6, 2.1],   // 3: cascade pool 2
+      [2.0, -1.6, 3.05, 2.0],   // 4: upper meander
+      [-1.0, 2.6, 2.55, 2.3],   // 5: valley bend
+      [1.2, 6.2, 1.85, 3.9],    // 6: crystal alpine lake basin
+      [2.0, 10.6, 1.95, 1.75],  // 7: natural DAM chokepoint gorge
+      [4.5, 14.5, 0.85, 2.8],   // 8: coastal estuary
+      [8.0, 19.0, -1.2, 5.5],   // 9: ocean bay
+    ];
+
+    for (let gz = 0; gz < N; gz++) {
+      const wz = this.gridToWorldZ(gz);
+      for (let gx = 0; gx < N; gx++) {
+        const wx = this.gridToWorldX(gx);
+        const i = gz * N + gx;
+
+        // 1. Macro slope: high NW alpine range descending toward SE coastal ocean bay
+        const nwFactor = clamp((-wx * 0.42 - wz * 0.65 + 10.0) / 28.0, 0, 1);
+        let h = 1.65 + nwFactor * 5.2;
+
+        // 2. Dramatic snow-capped Alpine Peak in NW corner
+        const dPeak1 = Math.hypot((wx + 13.8) * 0.92, (wz + 14.0) * 0.95);
+        const peak1 = Math.max(0, 1 - dPeak1 / 13.5);
+        h += peak1 * peak1 * 8.6;
+
+        // Secondary twin granite horn in NE-North
+        const dPeak2 = Math.hypot((wx - 7.5) * 0.85, (wz + 14.2) * 0.95);
+        const peak2 = Math.max(0, 1 - dPeak2 / 11.5);
+        h += peak2 * peak2 * 6.4;
+
+        // Western ridge framing the valley
+        const dRidgeW = Math.hypot((wx + 15.5) * 1.1, (wz - 1.5) * 0.62);
+        const ridgeW = Math.max(0, 1 - dRidgeW / 10.5);
+        h += ridgeW * ridgeW * 3.8;
+
+        // Eastern forested hillside framing the lake & dam chokepoint
+        const dRidgeE = Math.hypot((wx - 13.5) * 0.95, (wz - 4.0) * 0.72);
+        const ridgeE = Math.max(0, 1 - dRidgeE / 11.5);
+        h += ridgeE * ridgeE * 3.9;
+
+        // 3. Sculpted fantasy RPG ridges & subtle rocky terraces
+        const detail = fbm(wx * 0.14 + 3.1, wz * 0.14 - 1.7, 4);
+        const ridgeNoise = 1.0 - Math.abs(fbm(wx * 0.09 - 4.2, wz * 0.09 + 2.3, 3));
+        h += detail * (0.45 + nwFactor * 0.85) + (ridgeNoise - 0.5) * nwFactor * 1.1;
+
+        // 4. Carve the Ocean Bay in the South/Southeast
+        const bayDist = Math.hypot((wx - 5.5) * 0.74, (wz - 19.5) * 1.02);
+        const bayT = 1.0 - smoothstep(5.0, 14.8, bayDist);
+        // Also gently drop the far-south edge so ocean feels expansive
+        const southEdge = smoothstep(11.5, 20.5, wz + wx * 0.22);
+        const oceanMask = Math.max(bayT, southEdge * 0.88);
+        h = h * (1 - oceanMask) + (-1.75 + detail * 0.35) * oceanMask;
+
+        // 5. Carve the upper cirque, waterfall cliff, plunge pools, meandering river & lake basin
+        let minRiverD = 999;
+        let riverTargetH = h;
+        let riverWidth = 2.0;
+
+        for (let s = 0; s < riverPts.length - 1; s++) {
+          const a = riverPts[s];
+          const b = riverPts[s + 1];
+          const vx = b[0] - a[0];
+          const vz = b[1] - a[1];
+          const len2 = vx * vx + vz * vz;
+          const t = clamp(((wx - a[0]) * vx + (wz - a[1]) * vz) / len2, 0, 1);
+          const px = a[0] + vx * t;
+          const pz = a[1] + vz * t;
+          const d = Math.hypot(wx - px, wz - pz);
+          // Smoothstep height along waterfall segment (s===1) to keep cliff crisp!
+          const ht = s === 1 ? smoothstep(0.18, 0.78, t) : t;
+          const segH = a[2] + (b[2] - a[2]) * ht;
+          const segW = a[3] + (b[3] - a[3]) * t;
+          const normD = d / segW;
+          if (normD < minRiverD) {
+            minRiverD = normD;
+            riverTargetH = segH;
+            riverWidth = segW;
+          }
+        }
+
+        if (minRiverD < 2.2) {
+          const bankT = 1.0 - smoothstep(0.45, 2.15, minRiverD);
+          // Keep canyon walls dramatic around the waterfall & dam chokepoint
+          const carveStrength = bankT * bankT;
+          h = h * (1 - carveStrength) + Math.min(h, riverTargetH) * carveStrength;
+        }
+
+        // Extra crisp plunge pool bowl at base of waterfall (-5.6, -7.2)
+        const dPlunge = Math.hypot(wx + 5.6, wz + 7.2);
+        if (dPlunge < 3.6) {
+          const pt = 1.0 - smoothstep(0.5, 3.6, dPlunge);
+          h = Math.min(h, 4.45 - pt * 0.95);
+        }
+
+        // Extra crystal Alpine Lake Basin at (1.2, 6.2)
+        const dLake = Math.hypot((wx - 1.2) * 0.85, (wz - 6.2) * 0.95);
+        if (dLake < 5.2) {
+          const lt = 1.0 - smoothstep(1.2, 5.2, dLake);
+          h = Math.min(h, 2.75 - lt * 1.15);
+        }
+
+        // Gentle raised sill right at the dam chokepoint (2.0, 10.6) so lake holds water naturally
+        const dSill = Math.hypot((wx - 2.0) * 0.95, (wz - 10.6) * 1.35);
+        if (dSill < 2.8) {
+          const st = 1.0 - smoothstep(0.4, 2.8, dSill);
+          h = Math.max(h, 2.12 * st + h * (1 - st));
+        }
+
+        // Keep diorama perimeter rim clean (slight framing lip on non-ocean edges)
+        const edgeDist = Math.min(gx, gz, N - 1 - gx, N - 1 - gz);
+        if (edgeDist < 3 && h > this.oceanLevel + 0.2) {
+          h += (3 - edgeDist) * 0.14;
+        }
+
+        this.terrain[i] = clamp(h, MIN_TERRAIN_HEIGHT, 16.5);
+        this.initialTerrain[i] = this.terrain[i];
+
+        // Fill ocean bay + initial alpine lake water
+        if (this.terrain[i] < this.oceanLevel) {
+          this.water[i] = this.oceanLevel - this.terrain[i];
+          this.wetness[i] = 1.0;
+        } else if (dLake < 4.1 && this.terrain[i] < 2.55) {
+          this.water[i] = Math.max(0, 2.58 - this.terrain[i]);
+          this.wetness[i] = 1.0;
+        } else if (dPlunge < 2.4 && this.terrain[i] < 4.35) {
+          this.water[i] = Math.max(0, 4.42 - this.terrain[i]);
+          this.wetness[i] = 1.0;
+        }
+      }
+    }
+
+    // Default alpine springs feeding the upper cirque -> waterfall -> river -> lake -> bay
+    this.springs = [
+      { gx: Math.round(this.worldToGridX(-11.8)), gz: Math.round(this.worldToGridZ(-12.6)), rate: 1.65 },
+      { gx: Math.round(this.worldToGridX(-10.2)), gz: Math.round(this.worldToGridZ(-11.2)), rate: 1.15 },
+    ];
+
+    // Generate deterministic stylized low-poly pine clusters & mossy boulders
+    this._generateProps();
+
+    // Pre-warm simulation so waterfall, river, lake, and ocean are lively immediately
+    const prevErosion = this.erosionEnabled;
+    this.erosionEnabled = false;
+    for (let k = 0; k < 110; k++) {
+      this.step(0.055);
+    }
+    this.erosionEnabled = prevErosion;
+    this.events.length = 0;
+    this.terrainDirty = true;
+  }
+
+  _generateProps() {
+    this.props = [];
+    const N = this.N;
+    // Place pine clusters on grassy hillsides & boulders near cliffs/riverbanks
+    for (let k = 0; k < 240; k++) {
+      const rx = hash2(k * 17 + 5, 31);
+      const rz = hash2(k * 29 + 11, 73);
+      const gx = Math.floor(4 + rx * (N - 8));
+      const gz = Math.floor(4 + rz * (N - 8));
+      const i = gz * N + gx;
+      const h = this.terrain[i];
+      const w = this.water[i];
+      if (w > 0.08 || h < this.oceanLevel + 0.35 || h > 8.2) continue;
+
+      // Compute slope
+      const hL = this.terrain[i - 1];
+      const hR = this.terrain[i + 1];
+      const hT = this.terrain[i - N];
+      const hB = this.terrain[i + N];
+      const slope = Math.hypot(hR - hL, hB - hT) / (2 * this.cellSize);
+
+      const wx = this.gridToWorldX(gx) + (hash2(k, 97) - 0.5) * 0.35;
+      const wz = this.gridToWorldZ(gz) + (hash2(k, 131) - 0.5) * 0.35;
+
+      // Avoid blocking the dam chokepoint directly
+      if (Math.hypot(wx - 2.0, wz - 10.6) < 2.2) continue;
+
+      if (slope < 0.62 && h < 6.8) {
+        // Stylized low-poly pine tree
+        this.props.push({
+          type: "pine",
+          gx,
+          gz,
+          x: wx,
+          z: wz,
+          scale: 0.72 + hash2(k, 151) * 0.62,
+          rot: hash2(k, 173) * Math.PI * 2,
+          tint: hash2(k, 199),
+        });
+      } else if (slope < 1.35) {
+        // Mossy granite boulder
+        this.props.push({
+          type: "rock",
+          gx,
+          gz,
+          x: wx,
+          z: wz,
+          scale: 0.45 + hash2(k, 211) * 0.65,
+          rot: hash2(k, 227) * Math.PI * 2,
+          tint: hash2(k, 241),
+        });
+      }
+    }
+  }
+
+  /** Bilinear sample of ground height, water depth, and velocity at world (wx, wz) */
+  sampleAtWorld(wx, wz) {
+    const N = this.N;
+    const fgx = clamp(this.worldToGridX(wx), 0, N - 1.001);
+    const fgz = clamp(this.worldToGridZ(wz), 0, N - 1.001);
+    const gx0 = Math.floor(fgx);
+    const gz0 = Math.floor(fgz);
+    const gx1 = Math.min(gx0 + 1, N - 1);
+    const gz1 = Math.min(gz0 + 1, N - 1);
+    const tx = fgx - gx0;
+    const tz = fgz - gz0;
+
+    const i00 = gz0 * N + gx0;
+    const i10 = gz0 * N + gx1;
+    const i01 = gz1 * N + gx0;
+    const i11 = gz1 * N + gx1;
+
+    const bilerp = (arr) => {
+      const a = arr[i00] + (arr[i10] - arr[i00]) * tx;
+      const b = arr[i01] + (arr[i11] - arr[i01]) * tx;
+      return a + (b - a) * tz;
+    };
+
+    const terrainH = bilerp(this.terrain);
+    const damH = bilerp(this.dam);
+    const waterD = bilerp(this.water);
+    const vx = bilerp(this.velX);
+    const vz = bilerp(this.velZ);
+    const foam = bilerp(this.foam);
+    return {
+      groundH: terrainH + damH,
+      terrainH,
+      damH,
+      waterD,
+      surfaceH: terrainH + damH + waterD,
+      vx,
+      vz,
+      foam,
+    };
+  }
+
+  /** Apply one of the 8 interactive water/terrain brushes at world (wx, wz) */
+  applyBrush(tool, wx, wz, radius = 2.6, strength = 1.0, dt = 0.016) {
+    const N = this.N;
+    const cgx = this.worldToGridX(wx);
+    const cgz = this.worldToGridZ(wz);
+    const rCells = Math.max(1.2, radius / this.cellSize);
+    const minX = Math.max(1, Math.floor(cgx - rCells));
+    const maxX = Math.min(N - 2, Math.ceil(cgx + rCells));
+    const minZ = Math.max(1, Math.floor(cgz - rCells));
+    const maxZ = Math.min(N - 2, Math.ceil(cgz + rCells));
+
+    if (tool === "spring") {
+      const gx = clamp(Math.round(cgx), 2, N - 3);
+      const gz = clamp(Math.round(cgz), 2, N - 3);
+      // Avoid duplicate springs stacked on the same spot
+      const exists = this.springs.find((s) => Math.hypot(s.gx - gx, s.gz - gz) < 3.0);
+      if (!exists) {
+        if (this.springs.length >= 16) this.springs.shift();
+        this.springs.push({ gx, gz, rate: 1.15 + strength * 0.85 });
+        this.events.push({
+          type: "splash",
+          x: this.gridToWorldX(gx),
+          y: this.terrain[gz * N + gx] + this.dam[gz * N + gx] + 0.2,
+          z: this.gridToWorldZ(gz),
+          intensity: 1.2,
+        });
+      }
+      return;
+    }
+
+    let modifiedTerrain = false;
+    let burstCount = 0;
+
+    for (let gz = minZ; gz <= maxZ; gz++) {
+      for (let gx = minX; gx <= maxX; gx++) {
+        const d = Math.hypot(gx - cgx, gz - cgz) / rCells;
+        if (d >= 1.0) continue;
+        const w = (1 - d * d) * (1 - d * d);
+        const i = gz * N + gx;
+
+        if (tool === "pour") {
+          const add = w * strength * 4.8 * dt;
+          this.water[i] = Math.min(MAX_WATER_DEPTH, this.water[i] + add);
+          this.foam[i] = Math.min(1.0, this.foam[i] + w * 0.22);
+          this.wetness[i] = 1.0;
+          if (d < 0.35 && burstCount < 2) {
+            burstCount++;
+            this.events.push({
+              type: "pour",
+              x: this.gridToWorldX(gx),
+              y: this.terrain[i] + this.dam[i] + this.water[i],
+              z: this.gridToWorldZ(gz),
+              intensity: strength * 0.9,
+            });
+          }
+        } else if (tool === "drain") {
+          const sub = w * strength * 6.5 * dt;
+          this.water[i] = Math.max(0, this.water[i] - sub);
+          this.fluxL[i] *= 0.6;
+          this.fluxR[i] *= 0.6;
+          this.fluxT[i] *= 0.6;
+          this.fluxB[i] *= 0.6;
+        } else if (tool === "flood") {
+          // Large water surge (also lifts nearby ocean/valley smoothly)
+          const add = w * strength * 9.5 * dt;
+          this.water[i] = Math.min(MAX_WATER_DEPTH, this.water[i] + add);
+          this.foam[i] = Math.min(1.0, this.foam[i] + w * 0.32);
+          this.wetness[i] = 1.0;
+        } else if (tool === "carve") {
+          const cut = w * strength * 3.4 * dt;
+          if (this.dam[i] > 0) {
+            const damCut = Math.min(this.dam[i], cut * 1.6);
+            this.dam[i] -= damCut;
+          }
+          this.terrain[i] = Math.max(MIN_TERRAIN_HEIGHT, this.terrain[i] - cut);
+          modifiedTerrain = true;
+        } else if (tool === "dam") {
+          // Raise a sturdy stone/earth dam wall
+          const raise = w * strength * 4.2 * dt;
+          this.dam[i] = Math.min(4.8, this.dam[i] + raise);
+          // Displace water slightly outward from the dam wall
+          if (this.water[i] > 0.05) {
+            this.foam[i] = Math.min(1.0, this.foam[i] + w * 0.18);
+          }
+          modifiedTerrain = true;
+        } else if (tool === "breakDam") {
+          // Blast/breach dam & notch terrain with a dramatic foamy surge!
+          const hadDam = this.dam[i] > 0.08;
+          if (this.dam[i] > 0) {
+            this.dam[i] = Math.max(0, this.dam[i] - w * strength * 12.0 * dt);
+            modifiedTerrain = true;
+          } else if (d < 0.7) {
+            // Even if no user dam, carving a breach notch releases pooled lake water
+            this.terrain[i] = Math.max(MIN_TERRAIN_HEIGHT, this.terrain[i] - w * strength * 2.2 * dt);
+            modifiedTerrain = true;
+          }
+          this.foam[i] = Math.min(1.0, this.foam[i] + w * (hadDam ? 0.95 : 0.45));
+          // Push surge flux downhill (+z toward coastal bay)
+          this.fluxB[i] += w * this.water[i] * 2.5;
+          if (d < 0.45 && burstCount < 3) {
+            burstCount++;
+            this.events.push({
+              type: "dambreak",
+              x: this.gridToWorldX(gx),
+              y: this.terrain[i] + this.dam[i] + this.water[i] + 0.15,
+              z: this.gridToWorldZ(gz),
+              intensity: hadDam ? 1.8 : 1.1,
+            });
+          }
+        }
+      }
+    }
+
+    // Drain can also clear springs inside its core radius
+    if (tool === "drain") {
+      this.springs = this.springs.filter((s) => Math.hypot(s.gx - cgx, s.gz - cgz) > rCells * 0.65);
+    }
+
+    if (modifiedTerrain) {
+      this.terrainDirty = true;
+    }
+  }
+
+  /** Start the 1-click automated "Child-Play Dam-Break Demo" sequence */
+  startDamBreakDemo(onSpawnFish) {
+    this.demoSequence = {
+      t: 0,
+      phase: "pour",
+      fishSpawned: false,
+      damBroken: false,
+      onSpawnFish,
+    };
+  }
+
+  _updateDemoSequence(dt) {
+    const seq = this.demoSequence;
+    if (!seq) return;
+    seq.t += dt;
+
+    if (seq.t < 2.6) {
+      // Phase 1: Pour water onto upper mountain peak & cirque -> cascades down waterfall!
+      seq.phase = "1/4 Pouring onto Mountain Peak";
+      const wobble = Math.sin(seq.t * 3.0) * 1.1;
+      this.applyBrush("pour", -10.8 + wobble, -11.8, 3.0, 1.5, dt);
+    } else if (seq.t < 5.8) {
+      // Phase 2: Build a stone dam across the lake outlet chokepoint + keep pouring
+      seq.phase = "2/4 Building Stone Dam & Filling Lake";
+      const sweep = Math.sin((seq.t - 2.6) * 2.4) * 2.4;
+      this.applyBrush("dam", 2.0 + sweep, 10.6, 2.2, 1.8, dt);
+      this.applyBrush("pour", 0.6, 5.2, 3.6, 1.6, dt);
+    } else if (seq.t < 7.8) {
+      // Phase 3: Introduce a school of salmon into the rising lake reservoir
+      seq.phase = "3/4 Adding Salmon to Dammed Reservoir";
+      if (!seq.fishSpawned && seq.onSpawnFish) {
+        seq.fishSpawned = true;
+        seq.onSpawnFish(1.0, 6.0, 16);
+      }
+      this.applyBrush("pour", 0.4, 4.6, 3.4, 1.35, dt);
+    } else if (seq.t < 9.6) {
+      // Phase 4: BREAK THE DAM! Watch the floodwave, foam, and salmon surge downstream
+      seq.phase = "4/4 BREAKING THE DAM! Floodwave Surge!";
+      this.applyBrush("breakDam", 2.0, 10.6, 3.2, 2.2, dt);
+      if (!seq.damBroken) {
+        seq.damBroken = true;
+        this.applyBrush("breakDam", 2.4, 11.4, 2.8, 2.0, 0.12);
+      }
+    } else if (seq.t < 13.0) {
+      seq.phase = "4/4 Floodwave Reaching Ocean Bay!";
+    } else {
+      this.demoSequence = null;
+    }
+  }
+
+  /**
+   * Advance the water & erosion simulation by dt seconds.
+   * Dispatches to Sim A ("pipe") or Sim B ("cellular").
+   */
+  step(dt = 0.032) {
+    const t0 = performance.now();
+    const clampedDt = clamp(dt, 0.004, 0.045);
+    this.simTime += clampedDt;
+    this.events.length = 0;
+
+    // Automated Dam-Break Demo driver
+    if (this.demoSequence) {
+      this._updateDemoSequence(clampedDt);
+    }
+
+    // 1. Apply persistent mountain springs
+    const N = this.N;
+    for (let s = 0; s < this.springs.length; s++) {
+      const sp = this.springs[s];
+      const add = sp.rate * clampedDt * 1.45;
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const gx = sp.gx + dx;
+          const gz = sp.gz + dz;
+          if (gx < 1 || gx >= N - 1 || gz < 1 || gz >= N - 1) continue;
+          const w = dx === 0 && dz === 0 ? 0.55 : 0.12;
+          const i = gz * N + gx;
+          this.water[i] = Math.min(MAX_WATER_DEPTH, this.water[i] + add * w);
+          this.foam[i] = Math.min(1.0, this.foam[i] + 0.06 * w);
+        }
+      }
+      // Periodic spring bubble event
+      if (((Math.floor(this.simTime * 30) + s * 7) % 5) === 0) {
+        const idx = sp.gz * N + sp.gx;
+        this.events.push({
+          type: "bubble",
+          x: this.gridToWorldX(sp.gx),
+          y: this.terrain[idx] + this.dam[idx] + this.water[idx],
+          z: this.gridToWorldZ(sp.gz),
+          intensity: 0.7,
+        });
+      }
+    }
+
+    // 2. Rain precipitation (adds real water across the diorama)
+    if (this.rainIntensity > 0.001) {
+      const rainAdd = this.rainIntensity * 0.12 * clampedDt;
+      for (let i = 0; i < this.count; i++) {
+        this.water[i] = Math.min(MAX_WATER_DEPTH, this.water[i] + rainAdd);
+      }
+    }
+
+    // 3. Run selected hydrology solver
+    if (this.simMode === "cellular") {
+      this._stepCellular(clampedDt);
+    } else {
+      this._stepVirtualPipe(clampedDt);
+    }
+
+    // 4. Maintain ocean bay equilibrium & boundary outflow
+    this._applyOceanBoundary(clampedDt);
+
+    // 5. Optional real-time hydraulic erosion & sediment deposition
+    if (this.erosionEnabled && this.erosionRate > 0.001) {
+      this._stepErosion(clampedDt);
+    }
+
+    // 6. Telemetry + waterfall/turbulence particle events
+    this._updateTelemetryAndEvents(clampedDt);
+
+    this.lastStepMs = performance.now() - t0;
+  }
+
+  /**
+   * Sim Mode A: Virtual-Pipe Shallow Water Equations (Mei et al. / O'Brien & Hodgins)
+   * Preserves momentum, surface waves, cascading waterfalls, and realistic dam-break surges.
+   */
+  _stepVirtualPipe(dt) {
+    const N = this.N;
+    const terrain = this.terrain;
+    const dam = this.dam;
+    const water = this.water;
+    const fluxL = this.fluxL;
+    const fluxR = this.fluxR;
+    const fluxT = this.fluxT;
+    const fluxB = this.fluxB;
+    const velX = this.velX;
+    const velZ = this.velZ;
+    const foam = this.foam;
+
+    const l = this.cellSize;
+    const pipeCoeff = dt * this.gravity * 1.15; // A * g / l tuned for stylized responsiveness
+    const damp = this.damping;
+    const l2 = l * l;
+
+    // Pass 1: Update 4-neighbor outflow fluxes
+    for (let gz = 1; gz < N - 1; gz++) {
+      const row = gz * N;
+      for (let gx = 1; gx < N - 1; gx++) {
+        const i = row + gx;
+        const w = water[i];
+        if (w < 0.0005) {
+          fluxL[i] = 0;
+          fluxR[i] = 0;
+          fluxT[i] = 0;
+          fluxB[i] = 0;
+          continue;
+        }
+        const hC = terrain[i] + dam[i] + w;
+        const hL = terrain[i - 1] + dam[i - 1] + water[i - 1];
+        const hR = terrain[i + 1] + dam[i + 1] + water[i + 1];
+        const hT = terrain[i - N] + dam[i - N] + water[i - N];
+        const hB = terrain[i + N] + dam[i + N] + water[i + N];
+
+        let fL = Math.max(0, fluxL[i] * damp + pipeCoeff * (hC - hL));
+        let fR = Math.max(0, fluxR[i] * damp + pipeCoeff * (hC - hR));
+        let fT = Math.max(0, fluxT[i] * damp + pipeCoeff * (hC - hT));
+        let fB = Math.max(0, fluxB[i] * damp + pipeCoeff * (hC - hB));
+
+        const sumF = fL + fR + fT + fB;
+        if (sumF > 1e-6) {
+          const maxOut = (w * l2) / dt;
+          if (sumF > maxOut) {
+            const k = maxOut / sumF;
+            fL *= k;
+            fR *= k;
+            fT *= k;
+            fB *= k;
+          }
+        }
+        fluxL[i] = fL;
+        fluxR[i] = fR;
+        fluxT[i] = fT;
+        fluxB[i] = fB;
+      }
+    }
+
+    // Pass 2: Integrate water depth & velocity field
+    const invL2 = 1 / l2;
+    const evap = this.evaporation;
+    const foamDecay = Math.pow(0.45, dt);
+
+    for (let gz = 1; gz < N - 1; gz++) {
+      const row = gz * N;
+      for (let gx = 1; gx < N - 1; gx++) {
+        const i = row + gx;
+        const inFlux = fluxR[i - 1] + fluxL[i + 1] + fluxB[i - N] + fluxT[i + N];
+        const outFlux = fluxL[i] + fluxR[i] + fluxT[i] + fluxB[i];
+        const wOld = water[i];
+        let wNew = wOld + dt * (inFlux - outFlux) * invL2;
+        if (wNew < 0.0004) {
+          wNew = 0;
+        } else {
+          wNew = Math.min(MAX_WATER_DEPTH, wNew * (1 - evap));
+        }
+        water[i] = wNew;
+
+        // Average velocity across cell
+        const avgW = Math.max(0.08, 0.5 * (wOld + wNew));
+        const qx = 0.5 * (fluxR[i - 1] - fluxL[i] + fluxR[i] - fluxL[i + 1]);
+        const qz = 0.5 * (fluxB[i - N] - fluxT[i] + fluxB[i] - fluxT[i + N]);
+        const vx = clamp(qx / (l * avgW), -8.0, 8.0);
+        const vz = clamp(qz / (l * avgW), -8.0, 8.0);
+        velX[i] = vx;
+        velZ[i] = vz;
+
+        // Dynamic foam from fast rapids & steep drops (keep calm rivers crystal clear!)
+        const speed = Math.hypot(vx, vz);
+        let f = foam[i] * Math.pow(0.28, dt);
+        if (wNew > 0.02 && speed > 1.45) {
+          f = Math.min(1.0, f + (speed - 1.45) * 0.22 * dt * 5.0);
+        }
+        foam[i] = f;
+      }
+    }
+  }
+
+  /**
+   * Sim Mode B: Fast Cellular Gradient Flow
+   * Ultra-lightweight 4-neighbor slope diffusion (no momentum buffers).
+   */
+  _stepCellular(dt) {
+    const N = this.N;
+    const terrain = this.terrain;
+    const dam = this.dam;
+    const water = this.water;
+    const out = this.waterTmp;
+    const velX = this.velX;
+    const velZ = this.velZ;
+    const foam = this.foam;
+
+    out.set(water);
+    const rate = clamp(dt * 7.2, 0.05, 0.23);
+    const foamDecay = Math.pow(0.45, dt);
+
+    for (let gz = 1; gz < N - 1; gz++) {
+      const row = gz * N;
+      for (let gx = 1; gx < N - 1; gx++) {
+        const i = row + gx;
+        const w = water[i];
+        if (w < 0.001) {
+          velX[i] = 0;
+          velZ[i] = 0;
+          foam[i] *= foamDecay;
+          continue;
+        }
+        const hC = terrain[i] + dam[i] + w;
+        const dL = Math.max(0, hC - (terrain[i - 1] + dam[i - 1] + water[i - 1]));
+        const dR = Math.max(0, hC - (terrain[i + 1] + dam[i + 1] + water[i + 1]));
+        const dT = Math.max(0, hC - (terrain[i - N] + dam[i - N] + water[i - N]));
+        const dB = Math.max(0, hC - (terrain[i + N] + dam[i + N] + water[i + N]));
+
+        const totalD = dL + dR + dT + dB;
+        if (totalD > 1e-5) {
+          const move = Math.min(w * 0.85, totalD * rate);
+          const scale = move / totalD;
+          const mL = dL * scale;
+          const mR = dR * scale;
+          const mT = dT * scale;
+          const mB = dB * scale;
+          out[i] -= move;
+          out[i - 1] += mL;
+          out[i + 1] += mR;
+          out[i - N] += mT;
+          out[i + N] += mB;
+          velX[i] = clamp((mR - mL) / (dt * 0.45), -6, 6);
+          velZ[i] = clamp((mB - mT) / (dt * 0.45), -6, 6);
+        } else {
+          velX[i] *= 0.85;
+          velZ[i] *= 0.85;
+        }
+        const speed = Math.hypot(velX[i], velZ[i]);
+        let f = foam[i] * foamDecay;
+        if (speed > 0.9) f = Math.min(1.0, f + (speed - 0.9) * 0.18);
+        foam[i] = f;
+      }
+    }
+
+    for (let i = 0; i < this.count; i++) {
+      water[i] = out[i] < 0.0005 ? 0 : Math.min(MAX_WATER_DEPTH, out[i] * (1 - this.evaporation));
+    }
+  }
+
+  /** Keep the coastal ocean bay gently regulated at OCEAN_LEVEL and drain map edges */
+  _applyOceanBoundary(dt) {
+    const N = this.N;
+    const relax = clamp(dt * 2.2, 0.02, 0.25);
+
+    // Outer border: ocean edges relax toward oceanLevel, dry mountain edges drain softly
+    for (let k = 0; k < N; k++) {
+      const edges = [k, (N - 1) * N + k, k * N, k * N + (N - 1)];
+      for (let e = 0; e < 4; e++) {
+        const i = edges[e];
+        const g = this.terrain[i] + this.dam[i];
+        if (g < this.oceanLevel) {
+          const target = this.oceanLevel - g;
+          this.water[i] += (target - this.water[i]) * relax;
+        } else {
+          this.water[i] *= 0.82;
+        }
+      }
+    }
+
+    // Softly relax the deep SE ocean bay so continuous river inflow doesn't flood the whole map
+    for (let gz = Math.floor(N * 0.72); gz < N - 1; gz++) {
+      const row = gz * N;
+      for (let gx = Math.floor(N * 0.45); gx < N - 1; gx++) {
+        const i = row + gx;
+        const g = this.terrain[i] + this.dam[i];
+        if (g < this.oceanLevel - 0.35) {
+          const target = this.oceanLevel - g;
+          this.water[i] += (target - this.water[i]) * (relax * 0.22);
+        }
+      }
+    }
+  }
+
+  /** Real-time hydraulic erosion & sediment transport (carves channels as water pours!) */
+  _stepErosion(dt) {
+    const N = this.N;
+    const terrain = this.terrain;
+    const dam = this.dam;
+    const water = this.water;
+    const velX = this.velX;
+    const velZ = this.velZ;
+    const sed = this.sediment;
+    const sedTmp = this.sedimentTmp;
+
+    const Kc = 0.28 * this.erosionRate; // sediment capacity constant
+    const Ks = 0.16 * this.erosionRate; // dissolving rate
+    const Kd = 0.22 * this.erosionRate; // deposition rate
+    const inv2L = 1 / (2 * this.cellSize);
+
+    let erodedThisStep = 0;
+
+    for (let gz = 2; gz < N - 2; gz++) {
+      const row = gz * N;
+      for (let gx = 2; gx < N - 2; gx++) {
+        const i = row + gx;
+        const w = water[i];
+        if (w < 0.02 || dam[i] > 0.1) continue; // dams resist gentle erosion until breached
+
+        const speed = Math.hypot(velX[i], velZ[i]);
+        if (speed < 0.22) continue;
+
+        const dhx = (terrain[i + 1] - terrain[i - 1]) * inv2L;
+        const dhz = (terrain[i + N] - terrain[i - N]) * inv2L;
+        const slope = Math.max(0.06, Math.hypot(dhx, dhz));
+        const capacity = Kc * slope * speed * Math.min(w, 0.9);
+        const s = sed[i];
+
+        if (capacity > s) {
+          const erode = Math.min((capacity - s) * Ks * dt * 2.2, 0.015);
+          const minAllowed = Math.max(MIN_TERRAIN_HEIGHT, this.initialTerrain[i] - 1.65);
+          if (terrain[i] - erode > minAllowed) {
+            terrain[i] -= erode;
+            sed[i] = s + erode;
+            erodedThisStep += erode;
+          }
+        } else {
+          const deposit = Math.min((s - capacity) * Kd * dt * 2.2, s * 0.5);
+          terrain[i] += deposit;
+          sed[i] = s - deposit;
+        }
+      }
+    }
+
+    // Semi-Lagrangian sediment advection
+    const invL = 1 / this.cellSize;
+    for (let gz = 1; gz < N - 1; gz++) {
+      const row = gz * N;
+      for (let gx = 1; gx < N - 1; gx++) {
+        const i = row + gx;
+        const sx = clamp(gx - velX[i] * dt * invL, 1, N - 2.001);
+        const sz = clamp(gz - velZ[i] * dt * invL, 1, N - 2.001);
+        const x0 = Math.floor(sx);
+        const z0 = Math.floor(sz);
+        const tx = sx - x0;
+        const tz = sz - z0;
+        const a = sed[z0 * N + x0] * (1 - tx) + sed[z0 * N + x0 + 1] * tx;
+        const b = sed[(z0 + 1) * N + x0] * (1 - tx) + sed[(z0 + 1) * N + x0 + 1] * tx;
+        sedTmp[i] = a * (1 - tz) + b * tz;
+      }
+    }
+    sed.set(sedTmp);
+
+    if (erodedThisStep > 0.0005) {
+      this.totalEroded += erodedThisStep;
+      this.terrainDirty = true;
+    }
+  }
+
+  _updateTelemetryAndEvents(dt) {
+    const N = this.N;
+    const terrain = this.terrain;
+    const dam = this.dam;
+    const water = this.water;
+    const velX = this.velX;
+    const velZ = this.velZ;
+    const foam = this.foam;
+    const wetness = this.wetness;
+
+    let wetCells = 0;
+    let vol = 0;
+    let wfCells = 0;
+    const wetDecay = Math.pow(0.88, dt);
+    const inv2L = 1 / (2 * this.cellSize);
+    const tick = Math.floor(this.simTime * 60);
+
+    for (let gz = 1; gz < N - 1; gz++) {
+      const row = gz * N;
+      for (let gx = 1; gx < N - 1; gx++) {
+        const i = row + gx;
+        const w = water[i];
+        if (w > 0.015) {
+          wetCells++;
+          vol += w;
+          wetness[i] = 1.0;
+
+          // Detect waterfall / steep cascade cells
+          const gL = terrain[i - 1] + dam[i - 1];
+          const gR = terrain[i + 1] + dam[i + 1];
+          const gT = terrain[i - N] + dam[i - N];
+          const gB = terrain[i + N] + dam[i + N];
+          const slope = Math.hypot(gR - gL, gB - gT) * inv2L;
+          const speed = Math.hypot(velX[i], velZ[i]);
+
+          if (slope > 0.72 && (speed > 0.65 || w > 0.06)) {
+            wfCells++;
+            foam[i] = Math.min(1.0, foam[i] + 0.26 * dt * 5.0);
+            // Emit waterfall spray & mist events sparsely
+            if (((gx * 13 + gz * 29 + tick) % 19) === 0 && this.events.length < 48) {
+              this.events.push({
+                type: "waterfall",
+                x: this.gridToWorldX(gx),
+                y: terrain[i] + dam[i] + w,
+                z: this.gridToWorldZ(gz),
+                vx: velX[i] * 0.4,
+                vz: velZ[i] * 0.4,
+                intensity: clamp(slope * 0.8 + speed * 0.25, 0.5, 2.0),
+              });
+            }
+          }
+        } else {
+          // Soil retains dark wetness near wet neighbors
+          const nearWet =
+            water[i - 1] > 0.02 ||
+            water[i + 1] > 0.02 ||
+            water[i - N] > 0.02 ||
+            water[i + N] > 0.02;
+          wetness[i] = nearWet ? Math.min(1.0, wetness[i] + dt * 2.5) : wetness[i] * wetDecay;
+        }
+      }
+    }
+
+    this.wetCellCount = wetCells;
+    this.totalWaterVolume = vol * this.cellSize * this.cellSize;
+    this.waterfallCellCount = wfCells;
+  }
+}
+
+// === MODULE 2: particles-fish.js ===
+/**
+ * Landbox v2.0 — Living Water (Salmon Schools) & Particle System Module
+ * Astra Handoff Packet #7 (07-water-and-particles)
+ *
+ * Zero-dependency ES module implementing:
+ *  - SalmonSystem: boids schooling, current riding, dam-break surging, shallow
+ *    avoidance/drain fleeing, underwater shadows, wake ripples, and leaping breaches
+ *  - ParticleSystem: waterfall foam/spray, plunge-pool mist, splashes, underwater
+ *    bubbles, rain (adds real water + ripples), and snow
+ *  - RippleSystem: expanding concentric surface rings
+ */
+const PARTICLE_TYPE = {
+  SPRAY: 0,
+  MIST: 1,
+  SPLASH: 2,
+  BUBBLE: 3,
+  RAIN: 4,
+  SNOW: 5,
+};
+const MAX_SALMON = 160;
+const MAX_PARTICLES = 2800;
+const MAX_RIPPLES = 160;
+
+function clamp(v, lo, hi) {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+class RippleSystem {
+  constructor(maxRipples = MAX_RIPPLES) {
+    this.max = maxRipples;
+    this.active = new Uint8Array(maxRipples);
+    this.x = new Float32Array(maxRipples);
+    this.y = new Float32Array(maxRipples);
+    this.z = new Float32Array(maxRipples);
+    this.age = new Float32Array(maxRipples);
+    this.life = new Float32Array(maxRipples);
+    this.maxRadius = new Float32Array(maxRipples);
+    this.cursor = 0;
+    this.activeCount = 0;
+  }
+
+  clear() {
+    this.active.fill(0);
+    this.activeCount = 0;
+  }
+
+  spawn(x, y, z, maxRadius = 1.2, life = 1.15) {
+    const i = this.cursor;
+    this.cursor = (this.cursor + 1) % this.max;
+    this.active[i] = 1;
+    this.x[i] = x;
+    this.y[i] = y;
+    this.z[i] = z;
+    this.age[i] = 0;
+    this.life[i] = life;
+    this.maxRadius[i] = maxRadius;
+  }
+
+  update(dt) {
+    let count = 0;
+    for (let i = 0; i < this.max; i++) {
+      if (!this.active[i]) continue;
+      this.age[i] += dt;
+      if (this.age[i] >= this.life[i]) {
+        this.active[i] = 0;
+      } else {
+        count++;
+      }
+    }
+    this.activeCount = count;
+  }
+}
+class ParticleSystem {
+  constructor(maxParticles = MAX_PARTICLES) {
+    this.max = maxParticles;
+    this.active = new Uint8Array(maxParticles);
+    this.type = new Uint8Array(maxParticles);
+    this.x = new Float32Array(maxParticles);
+    this.y = new Float32Array(maxParticles);
+    this.z = new Float32Array(maxParticles);
+    this.vx = new Float32Array(maxParticles);
+    this.vy = new Float32Array(maxParticles);
+    this.vz = new Float32Array(maxParticles);
+    this.age = new Float32Array(maxParticles);
+    this.life = new Float32Array(maxParticles);
+    this.size = new Float32Array(maxParticles);
+    this.cursor = 0;
+    this.activeCount = 0;
+    this.weather = "clear"; // "clear" | "rain" | "snow"
+    this._rng = 1337;
+  }
+
+  rand() {
+    let x = this._rng;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    this._rng = x >>> 0;
+    return this._rng / 4294967295;
+  }
+
+  clear() {
+    this.active.fill(0);
+    this.activeCount = 0;
+  }
+
+  spawn(type, x, y, z, vx, vy, vz, size, life) {
+    const i = this.cursor;
+    this.cursor = (this.cursor + 1) % this.max;
+    this.active[i] = 1;
+    this.type[i] = type;
+    this.x[i] = x;
+    this.y[i] = y;
+    this.z[i] = z;
+    this.vx[i] = vx;
+    this.vy[i] = vy;
+    this.vz[i] = vz;
+    this.age[i] = 0;
+    this.life[i] = life;
+    this.size[i] = size;
+  }
+
+  spawnSplashBurst(x, y, z, count = 10, power = 1.0) {
+    for (let k = 0; k < count; k++) {
+      const a = this.rand() * Math.PI * 2;
+      const spd = (0.45 + this.rand() * 1.45) * power;
+      this.spawn(
+        PARTICLE_TYPE.SPLASH,
+        x + (this.rand() - 0.5) * 0.25,
+        y + 0.06,
+        z + (this.rand() - 0.5) * 0.25,
+        Math.cos(a) * spd,
+        (1.4 + this.rand() * 2.1) * power,
+        Math.sin(a) * spd,
+        0.16 + this.rand() * 0.14,
+        0.55 + this.rand() * 0.45
+      );
+    }
+  }
+
+  spawnWaterfallBurst(x, y, z, vx, vz, intensity = 1.0) {
+    // Crisp foam spray droplets
+    for (let k = 0; k < 2; k++) {
+      this.spawn(
+        PARTICLE_TYPE.SPRAY,
+        x + (this.rand() - 0.5) * 0.45,
+        y + this.rand() * 0.2,
+        z + (this.rand() - 0.5) * 0.45,
+        vx + (this.rand() - 0.5) * 1.1,
+        0.65 + this.rand() * 1.3 * intensity,
+        vz + (this.rand() - 0.5) * 1.1,
+        0.22 + this.rand() * 0.22,
+        0.55 + this.rand() * 0.5
+      );
+    }
+    // Soft rising mist puff
+    if (this.rand() < 0.65) {
+      this.spawn(
+        PARTICLE_TYPE.MIST,
+        x + (this.rand() - 0.5) * 0.7,
+        y + 0.15,
+        z + (this.rand() - 0.5) * 0.7,
+        (this.rand() - 0.5) * 0.45,
+        0.55 + this.rand() * 0.65,
+        (this.rand() - 0.5) * 0.45,
+        0.85 + this.rand() * 0.9,
+        1.15 + this.rand() * 0.95
+      );
+    }
+  }
+
+  spawnBubble(x, y, z) {
+    this.spawn(
+      PARTICLE_TYPE.BUBBLE,
+      x + (this.rand() - 0.5) * 0.3,
+      y,
+      z + (this.rand() - 0.5) * 0.3,
+      (this.rand() - 0.5) * 0.2,
+      0.45 + this.rand() * 0.55,
+      (this.rand() - 0.5) * 0.2,
+      0.11 + this.rand() * 0.08,
+      0.7 + this.rand() * 0.6
+    );
+  }
+
+  /** Consume simulation events + weather precipitation and integrate particles */
+  update(dt, sim, ripples) {
+    // 1. Consume sim events (waterfalls, pours, dam breaks, spring bubbles)
+    for (let e = 0; e < sim.events.length; e++) {
+      const ev = sim.events[e];
+      if (ev.type === "waterfall") {
+        this.spawnWaterfallBurst(ev.x, ev.y, ev.z, ev.vx || 0, ev.vz || 0, ev.intensity);
+        if (this.rand() < 0.35) this.spawnBubble(ev.x, ev.y - 0.2, ev.z);
+      } else if (ev.type === "pour") {
+        this.spawnSplashBurst(ev.x, ev.y, ev.z, 3, 0.75 * ev.intensity);
+        if (ripples && this.rand() < 0.45) {
+          ripples.spawn(ev.x, ev.y + 0.03, ev.z, 1.35, 0.95);
+        }
+      } else if (ev.type === "dambreak") {
+        this.spawnSplashBurst(ev.x, ev.y, ev.z, 12, 1.35 * ev.intensity);
+        this.spawnWaterfallBurst(ev.x, ev.y, ev.z, 0.4, 2.2, 1.6);
+        if (ripples) ripples.spawn(ev.x, ev.y + 0.04, ev.z, 2.5, 1.3);
+      } else if (ev.type === "splash") {
+        this.spawnSplashBurst(ev.x, ev.y, ev.z, 6, 0.9);
+      } else if (ev.type === "bubble") {
+        this.spawnBubble(ev.x, ev.y - 0.15, ev.z);
+      }
+    }
+
+    // 2. Weather precipitation spawning
+    const halfW = sim.worldSize * 0.48;
+    if (this.weather === "rain") {
+      const count = Math.max(8, Math.floor(dt * 420));
+      for (let k = 0; k < count; k++) {
+        const rx = (this.rand() * 2 - 1) * halfW;
+        const rz = (this.rand() * 2 - 1) * halfW;
+        this.spawn(
+          PARTICLE_TYPE.RAIN,
+          rx,
+          15.5 + this.rand() * 6.0,
+          rz,
+          -1.4,
+          -18.5 - this.rand() * 4.0,
+          0.9,
+          0.22,
+          1.35
+        );
+      }
+    } else if (this.weather === "snow") {
+      const count = Math.max(4, Math.floor(dt * 190));
+      for (let k = 0; k < count; k++) {
+        const rx = (this.rand() * 2 - 1) * halfW;
+        const rz = (this.rand() * 2 - 1) * halfW;
+        this.spawn(
+          PARTICLE_TYPE.SNOW,
+          rx,
+          14.5 + this.rand() * 6.5,
+          rz,
+          (this.rand() - 0.5) * 1.1,
+          -2.1 - this.rand() * 1.1,
+          (this.rand() - 0.5) * 1.1,
+          0.22 + this.rand() * 0.16,
+          7.5
+        );
+      }
+    }
+
+    // 3. Integrate active particles
+    let count = 0;
+    const t = sim.simTime;
+    for (let i = 0; i < this.max; i++) {
+      if (!this.active[i]) continue;
+      this.age[i] += dt;
+      if (this.age[i] >= this.life[i]) {
+        this.active[i] = 0;
+        continue;
+      }
+
+      const tp = this.type[i];
+      if (tp === PARTICLE_TYPE.SPLASH || tp === PARTICLE_TYPE.SPRAY) {
+        this.vy[i] -= 8.8 * dt;
+        this.vx[i] *= 0.99;
+        this.vz[i] *= 0.99;
+      } else if (tp === PARTICLE_TYPE.MIST) {
+        this.vy[i] += 0.25 * dt;
+        this.vx[i] *= 0.97;
+        this.vz[i] *= 0.97;
+        this.size[i] += dt * 0.55;
+      } else if (tp === PARTICLE_TYPE.BUBBLE) {
+        this.vx[i] += Math.sin(t * 7 + i) * 0.35 * dt;
+        this.vz[i] += Math.cos(t * 6 + i) * 0.35 * dt;
+      } else if (tp === PARTICLE_TYPE.SNOW) {
+        this.vx[i] = Math.sin(t * 1.6 + i * 0.7) * 0.95;
+        this.vz[i] = Math.cos(t * 1.3 + i * 0.5) * 0.75;
+      }
+
+      this.x[i] += this.vx[i] * dt;
+      this.y[i] += this.vy[i] * dt;
+      this.z[i] += this.vz[i] * dt;
+
+      // Ground/water impact check for rain, snow, bubbles, splashes
+      if (tp === PARTICLE_TYPE.RAIN || tp === PARTICLE_TYPE.SNOW || tp === PARTICLE_TYPE.BUBBLE) {
+        const s = sim.sampleAtWorld(this.x[i], this.z[i]);
+        if (tp === PARTICLE_TYPE.BUBBLE) {
+          if (this.y[i] >= s.surfaceH - 0.02) {
+            this.active[i] = 0;
+            continue;
+          }
+        } else if (this.y[i] <= s.surfaceH) {
+          if (tp === PARTICLE_TYPE.RAIN && s.waterD > 0.04 && ripples && this.rand() < 0.22) {
+            ripples.spawn(this.x[i], s.surfaceH + 0.02, this.z[i], 0.85, 0.75);
+          }
+          this.active[i] = 0;
+          continue;
+        }
+      } else if (tp === PARTICLE_TYPE.SPLASH || tp === PARTICLE_TYPE.SPRAY) {
+        if (this.y[i] < -2.5) {
+          this.active[i] = 0;
+          continue;
+        }
+      }
+
+      count++;
+    }
+    this.activeCount = count;
+  }
+}
+class SalmonSystem {
+  constructor(maxSalmon = MAX_SALMON) {
+    this.max = maxSalmon;
+    this.fish = [];
+    this._rng = 4242;
+    this.breachCount = 0;
+  }
+
+  rand() {
+    let x = this._rng;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    this._rng = x >>> 0;
+    return this._rng / 4294967295;
+  }
+
+  reset(sim) {
+    this.fish = [];
+    this.breachCount = 0;
+    // Populate initial vibrant schools across the crystal lake, plunge pool, and coastal bay
+    this.spawnSchool(sim, 1.2, 6.2, 16);   // Alpine lake school
+    this.spawnSchool(sim, 7.2, 17.2, 18);  // Coastal ocean bay school
+    this.spawnSchool(sim, -5.2, -6.8, 6);  // Plunge pool salmon
+    this.spawnSchool(sim, 4.2, 13.8, 8);   // Estuary salmon
+  }
+
+  /** Drop a new school of salmon at world (wx, wz) */
+  spawnSchool(sim, wx, wz, count = 10) {
+    let added = 0;
+    for (let k = 0; k < count; k++) {
+      if (this.fish.length >= this.max) {
+        this.fish.shift();
+      }
+      const angle = this.rand() * Math.PI * 2;
+      const rad = this.rand() * 2.1;
+      const x = clamp(wx + Math.cos(angle) * rad, -sim.worldSize * 0.45, sim.worldSize * 0.45);
+      const z = clamp(wz + Math.sin(angle) * rad, -sim.worldSize * 0.45, sim.worldSize * 0.45);
+      const s = sim.sampleAtWorld(x, z);
+      const h = this.rand() * Math.PI * 2;
+      this.fish.push({
+        x,
+        y: s.groundH + Math.max(0.08, s.waterD * 0.45),
+        z,
+        vx: Math.cos(h) * 1.1,
+        vz: Math.sin(h) * 1.1,
+        heading: h,
+        pitch: 0,
+        size: 0.42 + this.rand() * 0.24,
+        phase: this.rand() * Math.PI * 2,
+        variant: this.rand() < 0.72 ? 0 : 1, // 0 = crimson sockeye, 1 = silver-teal salmon
+        state: "swim", // "swim" | "leap"
+        leapVy: 0,
+        leapCooldown: 1.5 + this.rand() * 7.5,
+        wakeTimer: this.rand() * 0.8,
+        groundY: s.groundH,
+        waterD: s.waterD,
+      });
+      added++;
+    }
+    return added;
+  }
+
+  update(dt, sim, particles, ripples) {
+    const fish = this.fish;
+    const n = fish.length;
+    const halfBound = sim.worldSize * 0.47;
+
+    for (let i = 0; i < n; i++) {
+      const f = fish[i];
+      f.phase += dt * (f.state === "leap" ? 16.0 : 9.5);
+      f.leapCooldown -= dt;
+      f.wakeTimer -= dt;
+
+      const s = sim.sampleAtWorld(f.x, f.z);
+      f.groundY = s.groundH;
+      f.waterD = s.waterD;
+
+      if (f.state === "leap") {
+        // Parabolic airborne breach arc!
+        f.leapVy -= 9.2 * dt;
+        f.x = clamp(f.x + f.vx * dt, -halfBound, halfBound);
+        f.z = clamp(f.z + f.vz * dt, -halfBound, halfBound);
+        f.y += f.leapVy * dt;
+        const horizSpd = Math.max(0.5, Math.hypot(f.vx, f.vz));
+        f.pitch = clamp(Math.atan2(f.leapVy, horizSpd), -0.95, 0.95);
+
+        const sNow = sim.sampleAtWorld(f.x, f.z);
+        if (f.leapVy < 0 && f.y <= sNow.surfaceH + 0.04) {
+          // Splashdown!
+          f.state = "swim";
+          f.pitch = 0;
+          f.y = Math.max(sNow.groundH + 0.08, sNow.surfaceH - 0.14);
+          if (particles) particles.spawnSplashBurst(f.x, sNow.surfaceH, f.z, 7, 0.85);
+          if (ripples) ripples.spawn(f.x, sNow.surfaceH + 0.03, f.z, 1.45, 1.05);
+        }
+        continue;
+      }
+
+      // --- Swimming state: Boids + Hydrology + Shallow/Drain Fleeing ---
+      let sepX = 0, sepZ = 0;
+      let aliX = 0, aliZ = 0;
+      let cohX = 0, cohZ = 0;
+      let neighbors = 0;
+
+      for (let j = 0; j < n; j++) {
+        if (i === j) continue;
+        const o = fish[j];
+        if (o.state === "leap") continue;
+        const dx = f.x - o.x;
+        const dz = f.z - o.z;
+        const d2 = dx * dx + dz * dz;
+        if (d2 < 9.0 && d2 > 1e-5) {
+          neighbors++;
+          aliX += o.vx;
+          aliZ += o.vz;
+          cohX += o.x;
+          cohZ += o.z;
+          if (d2 < 1.35) {
+            const invD = 1 / Math.sqrt(d2);
+            sepX += dx * invD * (1.2 - Math.sqrt(d2));
+            sepZ += dz * invD * (1.2 - Math.sqrt(d2));
+          }
+        }
+      }
+
+      let steerX = 0;
+      let steerZ = 0;
+      if (neighbors > 0) {
+        steerX += sepX * 3.2;
+        steerZ += sepZ * 3.2;
+        steerX += (aliX / neighbors - f.vx) * 0.9;
+        steerZ += (aliZ / neighbors - f.vz) * 0.9;
+        steerX += (cohX / neighbors - f.x) * 0.45;
+        steerZ += (cohZ / neighbors - f.z) * 0.45;
+      }
+
+      // Gentle exploratory wander
+      const wanderA = f.heading + Math.sin(sim.simTime * 1.4 + i * 2.1) * 0.7;
+      steerX += Math.cos(wanderA) * 0.85;
+      steerZ += Math.sin(wanderA) * 0.85;
+
+      // Sample 4 probes around the fish to seek deeper water & avoid shallow banks/dams
+      const probeDist = 1.15;
+      const pL = sim.sampleAtWorld(f.x - probeDist, f.z).waterD;
+      const pR = sim.sampleAtWorld(f.x + probeDist, f.z).waterD;
+      const pT = sim.sampleAtWorld(f.x, f.z - probeDist).waterD;
+      const pB = sim.sampleAtWorld(f.x, f.z + probeDist).waterD;
+
+      const gradX = pR - pL;
+      const gradZ = pB - pT;
+
+      if (s.waterD < 0.24) {
+        // Shallow or draining: urgently flee toward deepest water!
+        steerX += gradX * 14.0;
+        steerZ += gradZ * 14.0;
+        // Also gently bias toward the ocean bay if stranded on dry land
+        if (s.waterD < 0.04 && Math.hypot(gradX, gradZ) < 0.02) {
+          steerX += (6.0 - f.x) * 0.45;
+          steerZ += (16.5 - f.z) * 0.45;
+        }
+      } else {
+        // Subtle preference for comfortable deeper channels
+        steerX += gradX * 1.4;
+        steerZ += gradZ * 1.4;
+      }
+
+      // Keep inside diorama bounds
+      if (f.x < -halfBound + 2.5) steerX += 3.5;
+      if (f.x > halfBound - 2.5) steerX -= 3.5;
+      if (f.z < -halfBound + 2.5) steerZ += 3.5;
+      if (f.z > halfBound - 2.5) steerZ -= 3.5;
+
+      // Integrate velocity + ride water currents (dam-break surge carries salmon downstream!)
+      const currentSpd = Math.hypot(s.vx, s.vz);
+      f.vx += steerX * dt * 2.4;
+      f.vz += steerZ * dt * 2.4;
+
+      // Blend with river/flood current
+      const currentInfluence = clamp(currentSpd * 0.55, 0.12, 0.85);
+      f.vx = f.vx * (1 - currentInfluence * dt * 3.0) + s.vx * (currentInfluence * dt * 3.6);
+      f.vz = f.vz * (1 - currentInfluence * dt * 3.0) + s.vz * (currentInfluence * dt * 3.6);
+
+      // Clamp swimming speed (faster when surging in a dam-break flood!)
+      const maxSpd = 2.1 + currentSpd * 0.95;
+      const spd = Math.hypot(f.vx, f.vz);
+      if (spd > maxSpd) {
+        f.vx = (f.vx / spd) * maxSpd;
+        f.vz = (f.vz / spd) * maxSpd;
+      } else if (spd < 0.55 && s.waterD > 0.1) {
+        const boost = 0.7 / Math.max(0.05, spd);
+        f.vx *= boost;
+        f.vz *= boost;
+      }
+
+      f.x = clamp(f.x + f.vx * dt, -halfBound, halfBound);
+      f.z = clamp(f.z + f.vz * dt, -halfBound, halfBound);
+
+      const sAfter = sim.sampleAtWorld(f.x, f.z);
+      f.groundY = sAfter.groundH;
+      f.waterD = sAfter.waterD;
+      const targetY =
+        sAfter.waterD > 0.08
+          ? sAfter.groundH + clamp(sAfter.waterD * 0.52, 0.09, sAfter.waterD - 0.12)
+          : sAfter.groundH + 0.07;
+      f.y += (targetY - f.y) * Math.min(1, dt * 8.0);
+      f.heading = Math.atan2(f.vz, f.vx);
+      f.pitch *= 0.85;
+
+      // Subtle wake ripple & occasional underwater bubble while swimming
+      if (f.wakeTimer <= 0 && sAfter.waterD > 0.15) {
+        f.wakeTimer = 0.75 + this.rand() * 0.9;
+        if (ripples && this.rand() < 0.45) {
+          ripples.spawn(f.x, sAfter.surfaceH + 0.02, f.z, 0.65, 0.7);
+        }
+        if (particles && this.rand() < 0.25) {
+          particles.spawnBubble(f.x, f.y, f.z);
+        }
+      }
+
+      // Periodic Leaping Surface Breach!
+      if (f.leapCooldown <= 0 && sAfter.waterD > 0.26) {
+        f.state = "leap";
+        f.leapVy = 2.6 + this.rand() * 1.15;
+        f.leapCooldown = 4.5 + this.rand() * 8.5;
+        f.y = sAfter.surfaceH + 0.05;
+        this.breachCount++;
+        if (particles) particles.spawnSplashBurst(f.x, sAfter.surfaceH, f.z, 6, 0.75);
+        if (ripples) ripples.spawn(f.x, sAfter.surfaceH + 0.03, f.z, 1.35, 1.0);
+      }
+    }
+  }
+}
+
+// === MODULE 3: water-renderer.js ===
+/**
+ * Landbox v2.0 — Stylized Fantasy RPG Pure WebGL2 Water, Terrain, Salmon & Particle Renderer
+ * Astra Handoff Packet #7 (07-water-and-particles)
+ *
+ * Zero external dependencies (pure WebGL2). Implements:
+ *  - Sky dome with weather-reactive palette (Clear / Rain / Snow)
+ *  - Dynamic 96x96 stylized fantasy terrain + diorama plinth + underwater caustics + wet shoreline + dam stonework
+ *  - 3 selectable water rendering modes + real-time draggable Split-Screen Wipe:
+ *      0 = Mode A: Stylized RPG (Recommended) — Beer-Lambert + caustics + Fresnel + foam + crisp underwater visibility
+ *      1 = Mode B: Fast Mobile — lightweight depth alpha + simple specular + basic shoreline rim
+ *      2 = Mode C: Optical Refractive — dual-wave normal refraction + strong Fresnel + deep absorption + sun glints
+ *  - Instanced low-poly pines, mossy boulders, and active spring rings
+ *  - Instanced underwater salmon shadows + animated 3D low-poly swimming/leaping salmon
+ *  - Instanced surface ripple rings + unified particle billboards (spray, mist, splash, bubbles, rain, snow)
+ *  - Terrain-conforming 3D brush cursor + accurate ray-heightfield picking
+ */
+const RENDER_MODE = {
+  STYLIZED_RPG: 0,
+  FAST_MOBILE: 1,
+  OPTICAL_REFRACTIVE: 2,
+};
+
+// --- Compact Mat4 & Vec3 helpers ---
+function mat4Perspective(fovRad, aspect, near, far) {
+  const f = 1.0 / Math.tan(fovRad * 0.5);
+  const nf = 1.0 / (near - far);
+  return new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, (far + near) * nf, -1,
+    0, 0, 2 * far * near * nf, 0,
+  ]);
+}
+
+function mat4LookAt(eye, target, up) {
+  let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+  let len = Math.hypot(zx, zy, zz) || 1;
+  zx /= len; zy /= len; zz /= len;
+
+  let xx = up[1] * zz - up[2] * zy;
+  let xy = up[2] * zx - up[0] * zz;
+  let xz = up[0] * zy - up[1] * zx;
+  len = Math.hypot(xx, xy, xz) || 1;
+  xx /= len; xy /= len; xz /= len;
+
+  const yx = zy * xz - zz * xy;
+  const yy = zz * xx - zx * xz;
+  const yz = zx * xy - zy * xx;
+
+  return new Float32Array([
+    xx, yx, zx, 0,
+    xy, yy, zy, 0,
+    xz, yz, zz, 0,
+    -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+    -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+    -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+    1,
+  ]);
+}
+
+function mat4Multiply(a, b) {
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) {
+    for (let r = 0; r < 4; r++) {
+      out[c * 4 + r] =
+        a[0 * 4 + r] * b[c * 4 + 0] +
+        a[1 * 4 + r] * b[c * 4 + 1] +
+        a[2 * 4 + r] * b[c * 4 + 2] +
+        a[3 * 4 + r] * b[c * 4 + 3];
+    }
+  }
+  return out;
+}
+
+function mat4Invert(m) {
+  const out = new Float32Array(16);
+  const a00 = m[0], a01 = m[1], a02 = m[2], a03 = m[3];
+  const a10 = m[4], a11 = m[5], a12 = m[6], a13 = m[7];
+  const a20 = m[8], a21 = m[9], a22 = m[10], a23 = m[11];
+  const a30 = m[12], a31 = m[13], a32 = m[14], a33 = m[15];
+  const b00 = a00 * a11 - a01 * a10, b01 = a00 * a12 - a02 * a10, b02 = a00 * a13 - a03 * a10;
+  const b03 = a01 * a12 - a02 * a11, b04 = a01 * a13 - a03 * a11, b05 = a02 * a13 - a03 * a12;
+  const b06 = a20 * a31 - a21 * a30, b07 = a20 * a32 - a22 * a30, b08 = a20 * a33 - a23 * a30;
+  const b09 = a21 * a32 - a22 * a31, b10 = a21 * a33 - a23 * a31, b11 = a22 * a33 - a23 * a32;
+  let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+  if (!det) return null;
+  det = 1.0 / det;
+  out[0] = (a11 * b11 - a12 * b10 + a13 * b09) * det;
+  out[1] = (a02 * b10 - a01 * b11 - a03 * b09) * det;
+  out[2] = (a31 * b05 - a32 * b04 + a33 * b03) * det;
+  out[3] = (a22 * b04 - a21 * b05 - a23 * b03) * det;
+  out[4] = (a12 * b08 - a10 * b11 - a13 * b07) * det;
+  out[5] = (a00 * b11 - a02 * b08 + a03 * b07) * det;
+  out[6] = (a32 * b02 - a30 * b05 - a33 * b01) * det;
+  out[7] = (a20 * b05 - a22 * b02 + a23 * b01) * det;
+  out[8] = (a10 * b10 - a11 * b08 + a13 * b06) * det;
+  out[9] = (a01 * b08 - a00 * b10 - a03 * b06) * det;
+  out[10] = (a30 * b04 - a31 * b02 + a33 * b00) * det;
+  out[11] = (a21 * b02 - a20 * b04 - a23 * b00) * det;
+  out[12] = (a11 * b07 - a10 * b09 - a12 * b06) * det;
+  out[13] = (a00 * b09 - a01 * b07 + a02 * b06) * det;
+  out[14] = (a31 * b01 - a30 * b03 - a32 * b00) * det;
+  out[15] = (a20 * b03 - a21 * b01 + a22 * b00) * det;
+  return out;
+}
+
+function compileShader(gl, type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(sh);
+    gl.deleteShader(sh);
+    throw new Error("Shader compile error: " + log);
+  }
+  return sh;
+}
+
+function createProgram(gl, vsSrc, fsSrc) {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(prog);
+    gl.deleteProgram(prog);
+    throw new Error("Program link error: " + log);
+  }
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  return prog;
+}
+
+// --- Stylized Low-Poly Geometry Builders ---
+function buildSalmonGeometry() {
+  // Fusiform low-poly salmon oriented along +X (nose at +0.62, forked tail at -0.66)
+  // Returns flat-shaded positions, normals, and per-vertex colors (part mask in alpha/color)
+  const verts = [];
+  const norms = [];
+  const parts = []; // 0=body, 1=belly, 2=head/fins, 3=tail
+
+  const pushTri = (a, b, c, part) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    verts.push(...a, ...b, ...c);
+    norms.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    parts.push(part, part, part);
+  };
+
+  // Profile rings: [x, halfHeight, halfWidth]
+  const rings = [
+    [0.62, 0.0, 0.0],    // nose tip
+    [0.34, 0.14, 0.11],  // head
+    [0.05, 0.19, 0.135], // mid body
+    [-0.26, 0.13, 0.09], // rear body
+    [-0.46, 0.055, 0.035], // peduncle
+  ];
+
+  const ringPts = (r) => [
+    [r[0], r[1], 0],
+    [r[0], 0, r[2]],
+    [r[0], -r[1] * 0.85, 0],
+    [r[0], 0, -r[2]],
+  ];
+
+  // Nose cap
+  const nose = [rings[0][0], 0, 0];
+  const r1 = ringPts(rings[1]);
+  for (let k = 0; k < 4; k++) {
+    const next = (k + 1) % 4;
+    pushTri(nose, r1[next], r1[k], 2);
+  }
+
+  // Body segments
+  for (let s = 1; s < rings.length - 1; s++) {
+    const a = ringPts(rings[s]);
+    const b = ringPts(rings[s + 1]);
+    for (let k = 0; k < 4; k++) {
+      const next = (k + 1) % 4;
+      const part = (k === 1 || k === 2) ? 1 : 0; // lower faces = lighter belly
+      pushTri(a[k], a[next], b[next], part);
+      pushTri(a[k], b[next], b[k], part);
+    }
+  }
+
+  // Forked tail fin (part 3)
+  const pedTop = [-0.46, 0.055, 0];
+  const pedBot = [-0.46, -0.05, 0];
+  const tailUp = [-0.72, 0.19, 0];
+  const tailMid = [-0.59, 0.0, 0];
+  const tailDn = [-0.72, -0.17, 0];
+  pushTri(pedTop, tailUp, tailMid, 3);
+  pushTri(pedTop, tailMid, pedBot, 3);
+  pushTri(pedBot, tailMid, tailDn, 3);
+  // Reverse side so tail is visible from both sides
+  pushTri(pedTop, tailMid, tailUp, 3);
+  pushTri(pedTop, pedBot, tailMid, 3);
+  pushTri(pedBot, tailDn, tailMid, 3);
+
+  // Dorsal fin
+  const dA = [0.14, 0.18, 0];
+  const dB = [-0.14, 0.29, 0];
+  const dC = [-0.16, 0.14, 0];
+  pushTri(dA, dB, dC, 2);
+  pushTri(dA, dC, dB, 2);
+
+  return {
+    positions: new Float32Array(verts),
+    normals: new Float32Array(norms),
+    parts: new Float32Array(parts),
+    vertexCount: verts.length / 3,
+  };
+}
+
+function buildPineGeometry() {
+  const verts = [];
+  const norms = [];
+  const colors = [];
+  const pushTri = (a, b, c, col) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    verts.push(...a, ...b, ...c);
+    norms.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    colors.push(...col, ...col, ...col);
+  };
+
+  const sides = 6;
+  const trunkCol = [0.38, 0.24, 0.14];
+  // Trunk
+  for (let i = 0; i < sides; i++) {
+    const a0 = (i / sides) * Math.PI * 2;
+    const a1 = ((i + 1) / sides) * Math.PI * 2;
+    const r0 = 0.14, r1 = 0.09, y1 = 0.55;
+    const p00 = [Math.cos(a0) * r0, 0, Math.sin(a0) * r0];
+    const p10 = [Math.cos(a1) * r0, 0, Math.sin(a1) * r0];
+    const p01 = [Math.cos(a0) * r1, y1, Math.sin(a0) * r1];
+    const p11 = [Math.cos(a1) * r1, y1, Math.sin(a1) * r1];
+    pushTri(p00, p10, p11, trunkCol);
+    pushTri(p00, p11, p01, trunkCol);
+  }
+  // 2 stylized pine foliage tiers
+  const tiers = [
+    { y0: 0.42, y1: 1.48, r: 0.72, col: [0.15, 0.44, 0.24] },
+    { y0: 1.05, y1: 2.15, r: 0.52, col: [0.20, 0.54, 0.28] },
+  ];
+  for (const t of tiers) {
+    const tip = [0, t.y1, 0];
+    for (let i = 0; i < sides; i++) {
+      const a0 = (i / sides) * Math.PI * 2;
+      const a1 = ((i + 1) / sides) * Math.PI * 2;
+      const p0 = [Math.cos(a0) * t.r, t.y0, Math.sin(a0) * t.r];
+      const p1 = [Math.cos(a1) * t.r, t.y0, Math.sin(a1) * t.r];
+      pushTri(p0, p1, tip, t.col);
+    }
+  }
+  return {
+    positions: new Float32Array(verts),
+    normals: new Float32Array(norms),
+    colors: new Float32Array(colors),
+    vertexCount: verts.length / 3,
+  };
+}
+
+function buildRockGeometry() {
+  // Low-poly sculpted mossy boulder (octahedron-like faceted rock)
+  const verts = [];
+  const norms = [];
+  const colors = [];
+  const pushTri = (a, b, c, col) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    verts.push(...a, ...b, ...c);
+    norms.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    colors.push(...col, ...col, ...col);
+  };
+  const top = [0.05, 0.68, -0.04];
+  const bot = [0, -0.15, 0];
+  const ring = [
+    [0.65, 0.22, 0.12],
+    [0.18, 0.28, 0.62],
+    [-0.58, 0.18, 0.35],
+    [-0.52, 0.24, -0.42],
+    [0.24, 0.20, -0.58],
+  ];
+  for (let i = 0; i < ring.length; i++) {
+    const next = (i + 1) % ring.length;
+    const colTop = i % 2 === 0 ? [0.46, 0.50, 0.44] : [0.50, 0.52, 0.50];
+    const colBot = [0.36, 0.38, 0.39];
+    pushTri(ring[i], ring[next], top, colTop);
+    pushTri(ring[next], ring[i], bot, colBot);
+  }
+  return {
+    positions: new Float32Array(verts),
+    normals: new Float32Array(norms),
+    colors: new Float32Array(colors),
+    vertexCount: verts.length / 3,
+  };
+}
+class WaterRenderer {
+  constructor(canvas, sim) {
+    this.canvas = canvas;
+    this.sim = sim;
+    const gl = canvas.getContext("webgl2", {
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+      preserveDrawingBuffer: false,
+    });
+    if (!gl) {
+      throw new Error("WebGL2 is required for Landbox Water & Particle Sandbox.");
+    }
+    this.gl = gl;
+
+    // Camera orbit parameters (cinematic 3/4 view of mountain -> waterfall -> lake -> ocean bay)
+    this.camYaw = 0.64;
+    this.camPitch = 0.66;
+    this.camDist = 46.0;
+    this.camTarget = [0.0, 2.2, 2.0];
+    this.eye = [26, 26, 30];
+    this.viewProj = new Float32Array(16);
+    this.invViewProj = new Float32Array(16);
+
+    // Water rendering & comparison parameters
+    this.renderModeLeft = RENDER_MODE.STYLIZED_RPG;
+    this.renderModeRight = RENDER_MODE.FAST_MOBILE;
+    this.splitEnabled = false;
+    this.splitX = 0.5; // 0..1 normalized screen x
+    this.waterClarity = 1.0; // 0.3..1.6
+    this.causticStrength = 1.0; // 0..1.8
+    this.foamStrength = 1.0; // 0..1.8
+    this.waveStrength = 1.0; // 0..2.0
+    this.weather = "clear"; // "clear" | "rain" | "snow"
+
+    // Brush cursor hover state
+    this.cursorActive = false;
+    this.cursorX = 0;
+    this.cursorZ = 0;
+    this.cursorRadius = 2.6;
+    this.cursorColor = [0.25, 0.85, 1.0];
+
+    this.lastRenderMs = 0;
+    this.viewportW = 1;
+    this.viewportH = 1;
+
+    this._initPrograms();
+    this._initBuffers();
+    this.resize();
+  }
+
+  _initPrograms() {
+    const gl = this.gl;
+
+    // 1. Sky Dome fullscreen triangle
+    this.skyProg = createProgram(
+      gl,
+      `#version 300 es
+      out vec2 vUv;
+      void main() {
+        vec2 p = vec2((gl_VertexID == 1) ? 3.0 : -1.0, (gl_VertexID == 2) ? 3.0 : -1.0);
+        vUv = p * 0.5 + 0.5;
+        gl_Position = vec4(p, 0.9999, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      uniform float uWeather; // 0=clear, 1=rain, 2=snow
+      out vec4 fragColor;
+      void main() {
+        float y = clamp(vUv.y, 0.0, 1.0);
+        vec3 horizonClear = vec3(0.86, 0.91, 0.96);
+        vec3 zenithClear  = vec3(0.24, 0.52, 0.82);
+        vec3 horizonRain  = vec3(0.46, 0.53, 0.60);
+        vec3 zenithRain   = vec3(0.20, 0.27, 0.36);
+        vec3 horizonSnow  = vec3(0.76, 0.84, 0.92);
+        vec3 zenithSnow   = vec3(0.36, 0.52, 0.70);
+
+        vec3 hCol = uWeather < 0.5 ? horizonClear : (uWeather < 1.5 ? horizonRain : horizonSnow);
+        vec3 zCol = uWeather < 0.5 ? zenithClear  : (uWeather < 1.5 ? zenithRain  : zenithSnow);
+        vec3 col = mix(hCol, zCol, pow(y, 0.72));
+
+        // Warm fantasy sun glow near upper-left horizon
+        float sunD = length(vUv - vec2(0.22, 0.82));
+        float sunGlow = exp(-sunD * 5.2) * (uWeather > 0.5 && uWeather < 1.5 ? 0.15 : 0.42);
+        col += vec3(1.0, 0.93, 0.76) * sunGlow;
+        fragColor = vec4(col, 1.0);
+      }`
+    );
+
+    // 2. Terrain + Underwater Caustics + Dam Stonework + Wet Shoreline + Plinth
+    this.terrainProg = createProgram(
+      gl,
+      `#version 300 es
+      layout(location = 0) in vec3 aPos;
+      layout(location = 1) in vec3 aNorm;
+      layout(location = 2) in vec4 aData; // x=waterDepth, y=wetness, z=damHeight, w=isSkirt
+      uniform mat4 uViewProj;
+      out vec3 vPos;
+      out vec3 vNorm;
+      out vec4 vData;
+      void main() {
+        vPos = aPos;
+        vNorm = aNorm;
+        vData = aData;
+        gl_Position = uViewProj * vec4(aPos, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec3 vPos;
+      in vec3 vNorm;
+      in vec4 vData;
+      uniform float uTime;
+      uniform float uCausticStrength;
+      uniform float uWeather;
+      uniform float uOceanLevel;
+      uniform vec3 uSunDir;
+      out vec4 fragColor;
+
+      // Organic 3-angle rotated wave-interference caustics (zero axis-aligned grid!)
+      float causticPattern(vec2 p, float t) {
+        mat2 r1 = mat2(0.82, -0.57, 0.57, 0.82);
+        mat2 r2 = mat2(-0.44, -0.90, 0.90, -0.44);
+        mat2 r3 = mat2(0.95, 0.31, -0.31, 0.95);
+        vec2 q1 = r1 * (p * 0.78) + vec2(t * 0.38, -t * 0.27);
+        vec2 q2 = r2 * (p * 1.05) + vec2(-t * 0.29, t * 0.41);
+        vec2 q3 = r3 * (p * 1.38) + vec2(t * 0.22, t * 0.33);
+        float s1 = sin(q1.x + sin(q1.y * 1.2 + t * 0.8));
+        float s2 = sin(q2.x + cos(q2.y * 1.1 - t * 0.7));
+        float s3 = sin(q3.x - sin(q3.y * 1.3 + t * 0.9));
+        float ridge = 1.0 - abs(s1 + s2 + s3 * 0.65) / 2.65;
+        return pow(clamp(ridge, 0.0, 1.0), 4.2);
+      }
+
+      void main() {
+        vec3 N = normalize(vNorm);
+        float h = vPos.y;
+        float waterD = vData.x;
+        float wetness = vData.y;
+        float damH = vData.z;
+        float isSkirt = vData.w;
+
+        vec3 baseCol;
+        if (isSkirt > 0.5) {
+          // Layered tabletop diorama earth & granite plinth cross-section
+          float strata = sin(h * 2.4 + vPos.x * 0.25) * 0.06;
+          vec3 topSoil = vec3(0.30, 0.24, 0.18);
+          vec3 bedrock = vec3(0.22, 0.23, 0.27);
+          baseCol = mix(bedrock, topSoil, smoothstep(-3.0, 3.5, h)) + strata;
+        } else {
+          float slope = 1.0 - clamp(N.y, 0.0, 1.0);
+          float micro = sin(vPos.x * 1.7) * cos(vPos.z * 1.7) * 0.035;
+
+          // Stylized fantasy RPG biome palette
+          vec3 sand     = vec3(0.82, 0.74, 0.56);
+          vec3 riverBed = vec3(0.56, 0.52, 0.43);
+          vec3 grass    = vec3(0.30, 0.60, 0.27) + vec3(0.04, 0.06, 0.01) * micro * 8.0;
+          vec3 alpine   = vec3(0.40, 0.52, 0.30);
+          vec3 rock     = vec3(0.45, 0.46, 0.50);
+          vec3 snow     = vec3(0.93, 0.96, 1.00);
+
+          // Elevation layering
+          baseCol = mix(sand, grass, smoothstep(uOceanLevel + 0.15, uOceanLevel + 1.05, h));
+          baseCol = mix(baseCol, alpine, smoothstep(4.2, 6.8, h));
+          // Steep granite cliffs
+          baseCol = mix(baseCol, rock, smoothstep(0.22, 0.52, slope));
+          // Snow-capped alpine peaks (plus lighter dusting in Snow weather)
+          float snowLine = uWeather > 1.5 ? 5.2 : 7.4;
+          float snowMask = smoothstep(snowLine, snowLine + 1.8, h) * smoothstep(0.55, 0.18, slope);
+          baseCol = mix(baseCol, snow, snowMask);
+
+          // Submerged pebble riverbed & teal-slate coastal floor (makes crystal water pop!)
+          if (waterD > 0.01) {
+            float subT = smoothstep(0.01, 0.18, waterD);
+            vec3 shallowBed = vec3(0.44, 0.49, 0.42);
+            vec3 deepBed    = vec3(0.10, 0.24, 0.34);
+            vec3 bedCol = mix(shallowBed, deepBed, smoothstep(0.15, 2.2, waterD));
+            baseCol = mix(baseCol, bedCol, subT * 0.85);
+          }
+
+          // Built stone/earth Dam material (cobble masonry texture)
+          if (damH > 0.06) {
+            float cobble = sin(vPos.x * 5.2) * cos(vPos.z * 5.2) * 0.07;
+            vec3 damStone = vec3(0.54, 0.50, 0.44) + cobble;
+            baseCol = mix(baseCol, damStone, smoothstep(0.06, 0.45, damH));
+          }
+
+          // Wet shoreline darkening (rich damp earth/sand around water)
+          baseCol *= mix(1.0, 0.66, clamp(wetness, 0.0, 1.0) * (1.0 - smoothstep(0.05, 0.22, waterD) * 0.35));
+        }
+
+        // Stylized RPG wrap-diffuse + warm sun + cool sky fill (no black shadow caves!)
+        vec3 sunDir = normalize(uSunDir);
+        float ndl = clamp(dot(N, sunDir) * 0.68 + 0.32, 0.0, 1.0);
+        float sunDim = (uWeather > 0.5 && uWeather < 1.5) ? 0.62 : 1.0;
+        vec3 sunCol = vec3(1.04, 0.96, 0.84) * sunDim;
+        vec3 skyAmb = uWeather > 0.5 && uWeather < 1.5 ? vec3(0.42, 0.48, 0.55) : vec3(0.46, 0.58, 0.74);
+        vec3 gndAmb = vec3(0.34, 0.32, 0.28);
+        vec3 amb = mix(gndAmb, skyAmb, N.y * 0.5 + 0.5);
+
+        vec3 lit = baseCol * (amb * 0.72 + sunCol * (ndl * 0.82));
+
+        // Animated underwater caustics projected onto submerged terrain!
+        if (isSkirt < 0.5 && waterD > 0.02 && uCausticStrength > 0.01) {
+          float c = causticPattern(vPos.xz, uTime);
+          float depthAtten = exp(-waterD * 0.55) * smoothstep(0.02, 0.15, waterD);
+          lit += vec3(0.45, 0.88, 0.96) * c * depthAtten * 0.52 * uCausticStrength * sunDim;
+        }
+
+        fragColor = vec4(lit, 1.0);
+      }`
+    );
+
+    // 3. Water Surface (3 Rendering Modes + Real-Time Split-Screen Wipe!)
+    this.waterProg = createProgram(
+      gl,
+      `#version 300 es
+      layout(location = 0) in vec3 aPos;
+      layout(location = 1) in vec3 aNorm;
+      layout(location = 2) in vec4 aData; // x=waterDepth, y=velX, z=velZ, w=foam
+      uniform mat4 uViewProj;
+      uniform float uTime;
+      uniform float uWaveStrength;
+      out vec3 vPos;
+      out vec3 vNorm;
+      out vec4 vData;
+      void main() {
+        float wD = aData.x;
+        // Subtle animated surface wave displacement on open water
+        float wave = 0.0;
+        if (wD > 0.04) {
+          wave = (sin(aPos.x * 1.45 + uTime * 2.6) * cos(aPos.z * 1.35 - uTime * 2.1))
+               * 0.032 * min(wD, 1.0) * uWaveStrength;
+        }
+        vec3 p = aPos + vec3(0.0, wave, 0.0);
+        vPos = p;
+        vNorm = aNorm;
+        vData = aData;
+        gl_Position = uViewProj * vec4(p, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec3 vPos;
+      in vec3 vNorm;
+      in vec4 vData;
+
+      uniform float uTime;
+      uniform vec3 uEye;
+      uniform vec3 uSunDir;
+      uniform float uViewportW;
+      uniform int uSplitEnabled;
+      uniform float uSplitX;
+      uniform int uModeLeft;
+      uniform int uModeRight;
+      uniform float uClarity;
+      uniform float uFoamStrength;
+      uniform float uWaveStrength;
+      uniform float uWeather;
+      out vec4 fragColor;
+
+      // Organic rotated multi-angle wave normal perturbation (zero X/Z grid artifacts!)
+      vec3 waveNormal(vec2 p, vec2 vel, float t, float strength) {
+        mat2 r1 = mat2(0.84, -0.54, 0.54, 0.84);
+        mat2 r2 = mat2(-0.48, -0.88, 0.88, -0.48);
+        vec2 uv1 = r1 * (p * 1.35) - vel * t * 0.08 + vec2(t * 0.65, t * 0.35);
+        vec2 uv2 = r2 * (p * 2.45) - vel * t * 0.12 + vec2(-t * 0.52, t * 0.78);
+        float dx = cos(uv1.x + sin(uv1.y * 0.9)) * 0.06 + cos(uv2.x - cos(uv2.y * 0.8)) * 0.04;
+        float dz = sin(uv1.y + cos(uv1.x * 0.9)) * 0.06 - sin(uv2.y + sin(uv2.x * 0.8)) * 0.04;
+        return normalize(vec3(-dx * strength, 1.0, -dz * strength));
+      }
+
+      void main() {
+        float depth = vData.x;
+        if (depth < 0.012) discard;
+
+        vec2 vel = vData.yz;
+        float speed = length(vel);
+        float dynFoam = vData.w;
+
+        // Determine active rendering mode (supports live draggable Split-Screen Wipe!)
+        float sx = gl_FragCoord.x / max(uViewportW, 1.0);
+        int mode = (uSplitEnabled == 1 && sx >= uSplitX) ? uModeRight : uModeLeft;
+
+        vec3 V = normalize(uEye - vPos);
+        vec3 L = normalize(uSunDir);
+        vec3 baseN = normalize(vNorm);
+        float sunDim = (uWeather > 0.5 && uWeather < 1.5) ? 0.6 : 1.0;
+
+        vec3 skyHorizon = (uWeather > 0.5 && uWeather < 1.5) ? vec3(0.48, 0.55, 0.62) : vec3(0.76, 0.88, 0.96);
+        vec3 skyZenith  = (uWeather > 0.5 && uWeather < 1.5) ? vec3(0.22, 0.30, 0.40) : vec3(0.24, 0.55, 0.86);
+
+        vec3 finalCol;
+        float alpha;
+
+        if (mode == 1) {
+          // === MODE B: FAST MOBILE (Lowest GPU ALU cost) ===
+          vec3 N = normalize(baseN + vec3(sin(vPos.x * 2.0 + uTime * 2.5) * 0.05, 0.0, cos(vPos.z * 2.0 - uTime * 2.2) * 0.05) * uWaveStrength);
+          vec3 shallowCol = vec3(0.20, 0.78, 0.76);
+          vec3 deepCol    = vec3(0.06, 0.28, 0.54);
+          float dT = clamp(depth / (2.6 * uClarity), 0.0, 1.0);
+          vec3 waterCol = mix(shallowCol, deepCol, dT);
+
+          vec3 H = normalize(L + V);
+          float spec = pow(max(dot(N, H), 0.0), 42.0) * 0.55 * sunDim;
+          float shoreRim = (1.0 - smoothstep(0.012, 0.075, depth)) * 0.42 * uFoamStrength;
+          float wfFoam = clamp(dynFoam * 0.65 * uFoamStrength, 0.0, 0.78);
+          float fMask = clamp(shoreRim + wfFoam, 0.0, 0.86);
+
+          finalCol = mix(waterCol + vec3(1.0, 0.96, 0.86) * spec, vec3(0.94, 0.98, 1.0), fMask);
+          alpha = clamp(smoothstep(0.012, 0.08, depth) * mix(0.36, 0.84, dT) + fMask * 0.35, 0.0, 0.94);
+        } else if (mode == 2) {
+          // === MODE C: OPTICAL REFRACTIVE (High Fresnel + Dual-Wave Refraction + Deep Absorption) ===
+          vec3 wN = waveNormal(vPos.xz, vel, uTime, 1.55 * uWaveStrength);
+          vec3 N = normalize(mix(baseN, wN, 0.78));
+
+          // Beer-Lambert optical absorption (deeper sapphire-indigo curve)
+          vec3 absorb = exp(-depth * vec3(0.62, 0.22, 0.10) / max(uClarity, 0.35));
+          vec3 refractTint = vec3(0.04, 0.20, 0.42) + vec3(0.22, 0.68, 0.76) * absorb;
+
+          // Refracted underwater caustic shimmer offset by normal
+          vec2 refrP = vPos.xz + N.xz * min(depth, 1.5) * 0.55;
+          float refrShimmer = pow(0.5 + 0.5 * sin(refrP.x * 2.3 + uTime * 2.1) * cos(refrP.y * 2.3 - uTime * 1.7), 4.0);
+          refractTint += vec3(0.32, 0.82, 0.92) * refrShimmer * absorb.g * 0.28;
+
+          // Strong Schlick Fresnel reflection
+          float ndv = max(dot(N, V), 0.0);
+          float fresnel = 0.06 + 0.94 * pow(1.0 - ndv, 4.2);
+          vec3 R = reflect(-V, N);
+          vec3 skyRefl = mix(skyHorizon, skyZenith, clamp(R.y * 1.3, 0.0, 1.0));
+
+          // Crisp optical sun glints
+          vec3 H = normalize(L + V);
+          float specBroad = pow(max(dot(N, H), 0.0), 64.0) * 0.45 * sunDim;
+          float specSharp = pow(max(dot(N, H), 0.0), 260.0) * 1.65 * sunDim;
+
+          // Crisp shoreline lace & waterfall foam
+          float foamNoise = 0.5 + 0.5 * sin(vPos.x * 3.8 + vPos.z * 2.4 + uTime * 2.8);
+          float shoreFoam = (1.0 - smoothstep(0.012, 0.085, depth)) * (0.45 + 0.45 * foamNoise) * uFoamStrength;
+          float turbFoam = clamp(dynFoam * 0.82 + max(0.0, speed - 1.55) * 0.32, 0.0, 0.92) * uFoamStrength;
+          float fMask = clamp(shoreFoam + turbFoam, 0.0, 0.92);
+
+          vec3 col = mix(refractTint, skyRefl, clamp(fresnel * 0.88, 0.0, 0.88));
+          col += vec3(1.0, 0.97, 0.88) * (specBroad + specSharp);
+          finalCol = mix(col, vec3(0.96, 0.99, 1.0), fMask);
+          alpha = clamp(smoothstep(0.012, 0.075, depth) * mix(0.28, 0.86, 1.0 - absorb.r * 0.72) + fresnel * 0.25 + fMask * 0.45, 0.0, 0.97);
+        } else {
+          // === MODE A: STYLIZED RPG (Recommended — Crystal Turquoise Shallows, Crisp Visibility, Vibrant Foam) ===
+          vec3 wN = waveNormal(vPos.xz, vel, uTime, 1.05 * uWaveStrength);
+          vec3 N = normalize(mix(baseN, wN, 0.65));
+
+          // Beer-Lambert stylized absorption: luminous crystal turquoise shallows -> deep fantasy sapphire
+          vec3 absorb = exp(-depth * vec3(0.55, 0.18, 0.08) / max(uClarity, 0.35));
+          vec3 shallowCol = vec3(0.12, 0.76, 0.80);
+          vec3 deepCol    = vec3(0.03, 0.22, 0.52);
+          vec3 waterCol   = mix(deepCol, shallowCol, clamp(absorb.r * 0.55 + absorb.g * 0.45, 0.0, 1.0));
+
+          // Fresnel sky reflection (balanced so riverbed & salmon stay crystal clear from above!)
+          float ndv = max(dot(N, V), 0.0);
+          float fresnel = 0.04 + 0.62 * pow(1.0 - ndv, 3.6);
+          vec3 R = reflect(-V, N);
+          vec3 skyRefl = mix(skyHorizon, skyZenith, clamp(R.y * 1.15, 0.0, 1.0));
+
+          // Stylized RPG sun specular + animated sparkle
+          vec3 H = normalize(L + V);
+          float spec = pow(max(dot(N, H), 0.0), 110.0) * 1.05 * sunDim;
+          float flowStreak = 0.5 + 0.5 * sin((vPos.x * 2.8 + vPos.z * 2.8) - uTime * (2.6 + speed * 1.8));
+
+          // Delicate animated shoreline foam + waterfall/rapids whitewater
+          float shoreFoam = (1.0 - smoothstep(0.012, 0.085, depth)) * (0.48 + 0.40 * flowStreak) * uFoamStrength;
+          float wfFoam = clamp(dynFoam * 0.88 + max(0.0, speed - 1.55) * 0.36 * flowStreak, 0.0, 0.92) * uFoamStrength;
+          float fMask = clamp(shoreFoam + wfFoam, 0.0, 0.92);
+
+          vec3 col = mix(waterCol, skyRefl, fresnel * 0.72);
+          col += vec3(1.0, 0.97, 0.86) * spec;
+          finalCol = mix(col, vec3(0.95, 0.99, 1.0), fMask);
+
+          // Crystal turquoise shallows with crisp underwater riverbed, caustics & salmon visibility!
+          float baseAlpha = mix(0.42, 0.82, 1.0 - absorb.r * 0.76);
+          alpha = clamp(smoothstep(0.012, 0.07, depth) * baseAlpha + fresnel * 0.16 + fMask * 0.38, 0.0, 0.95);
+        }
+
+        fragColor = vec4(finalCol, alpha);
+      }`
+    );
+
+    // 4. Instanced Environment Props (Pines & Mossy Boulders)
+    this.propProg = createProgram(
+      gl,
+      `#version 300 es
+      layout(location = 0) in vec3 aPos;
+      layout(location = 1) in vec3 aNorm;
+      layout(location = 2) in vec3 aCol;
+      layout(location = 3) in vec4 aInstPosScale; // x, y, z, scale
+      layout(location = 4) in vec2 aInstRotTint;  // rot, tint
+      uniform mat4 uViewProj;
+      out vec3 vNorm;
+      out vec3 vCol;
+      void main() {
+        float c = cos(aInstRotTint.x);
+        float s = sin(aInstRotTint.x);
+        vec3 p = aPos * aInstPosScale.w;
+        vec3 rp = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
+        vec3 rn = vec3(aNorm.x * c - aNorm.z * s, aNorm.y, aNorm.x * s + aNorm.z * c);
+        vNorm = rn;
+        vCol = aCol * (0.88 + aInstRotTint.y * 0.24);
+        gl_Position = uViewProj * vec4(rp + aInstPosScale.xyz, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec3 vNorm;
+      in vec3 vCol;
+      uniform vec3 uSunDir;
+      uniform float uWeather;
+      out vec4 fragColor;
+      void main() {
+        vec3 N = normalize(vNorm);
+        float ndl = max(dot(N, normalize(uSunDir)), 0.0);
+        float sunDim = (uWeather > 0.5 && uWeather < 1.5) ? 0.6 : 1.0;
+        vec3 lit = vCol * (0.42 + 0.72 * ndl * sunDim);
+        if (uWeather > 1.5 && N.y > 0.45) {
+          lit = mix(lit, vec3(0.92, 0.96, 1.0), (N.y - 0.45) * 0.85);
+        }
+        fragColor = vec4(lit, 1.0);
+      }`
+    );
+
+    // 5. Instanced 3D Low-Poly Salmon (with animated tail wiggle!)
+    this.salmonProg = createProgram(
+      gl,
+      `#version 300 es
+      layout(location = 0) in vec3 aPos;
+      layout(location = 1) in vec3 aNorm;
+      layout(location = 2) in float aPart;
+      layout(location = 3) in vec4 aInstPosScale; // x, y, z, scale
+      layout(location = 4) in vec4 aInstMeta;     // heading, pitch, phase, variantAndDepth
+      uniform mat4 uViewProj;
+      out vec3 vNorm;
+      out float vPart;
+      out float vVariant;
+      void main() {
+        // Swimming tail wiggle along Z proportional to distance behind nose
+        float wiggleAmt = clamp((0.3 - aPos.x) * 0.16, 0.0, 0.16);
+        float wiggle = sin(aInstMeta.z - aPos.x * 4.5) * wiggleAmt;
+        vec3 p = (aPos + vec3(0.0, 0.0, wiggle)) * aInstPosScale.w;
+
+        // Pitch around Z (nose along +X)
+        float cp = cos(aInstMeta.y), sp = sin(aInstMeta.y);
+        vec3 pp = vec3(p.x * cp - p.y * sp, p.x * sp + p.y * cp, p.z);
+        vec3 pn = vec3(aNorm.x * cp - aNorm.y * sp, aNorm.x * sp + aNorm.y * cp, aNorm.z);
+
+        // Yaw around Y so +X aligns with heading (atan2(vz, vx))
+        float ch = cos(-aInstMeta.x), sh = sin(-aInstMeta.x);
+        vec3 wp = vec3(pp.x * ch + pp.z * sh, pp.y, -pp.x * sh + pp.z * ch);
+        vec3 wn = vec3(pn.x * ch + pn.z * sh, pn.y, -pn.x * sh + pn.z * ch);
+
+        vNorm = wn;
+        vPart = aPart;
+        vVariant = aInstMeta.w;
+        gl_Position = uViewProj * vec4(wp + aInstPosScale.xyz, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec3 vNorm;
+      in float vPart;
+      in float vVariant;
+      uniform vec3 uSunDir;
+      out vec4 fragColor;
+      void main() {
+        vec3 N = normalize(vNorm);
+        float ndl = max(dot(N, normalize(uSunDir)), 0.0);
+        // Variant 0 = Sockeye Salmon (crimson body, dark olive head, silver belly)
+        // Variant 1 = Silver-Teal River Salmon
+        vec3 bodyCol = vVariant < 0.5 ? vec3(0.88, 0.24, 0.18) : vec3(0.32, 0.58, 0.72);
+        vec3 bellyCol = vec3(0.86, 0.88, 0.90);
+        vec3 headCol = vVariant < 0.5 ? vec3(0.18, 0.36, 0.22) : vec3(0.22, 0.38, 0.48);
+        vec3 tailCol = vVariant < 0.5 ? vec3(0.55, 0.16, 0.14) : vec3(0.24, 0.42, 0.52);
+
+        vec3 col = bodyCol;
+        if (vPart > 0.5 && vPart < 1.5) col = bellyCol;
+        else if (vPart > 1.5 && vPart < 2.5) col = headCol;
+        else if (vPart > 2.5) col = tailCol;
+
+        vec3 lit = col * (0.48 + 0.72 * ndl);
+        fragColor = vec4(lit, 1.0);
+      }`
+    );
+
+    // 6. Instanced Flat Quads (Underwater Salmon Shadows + Surface Ripple Rings + Spring Rings)
+    this.quadProg = createProgram(
+      gl,
+      `#version 300 es
+      layout(location = 0) in vec2 aCorner; // -1..+1
+      layout(location = 1) in vec4 aInstPosScale; // x, y, z, radius
+      layout(location = 2) in vec4 aInstMeta;     // heading, alpha, kind(0=shadow,1=ripple,2=spring), extra
+      uniform mat4 uViewProj;
+      out vec2 vUv;
+      out vec4 vMeta;
+      void main() {
+        float ch = cos(-aInstMeta.x), sh = sin(-aInstMeta.x);
+        // Shadows are elongated along fish heading
+        vec2 sc = aInstMeta.z < 0.5 ? vec2(aCorner.x * 1.35, aCorner.y * 0.48) : aCorner;
+        vec2 r = vec2(sc.x * ch + sc.y * sh, -sc.x * sh + sc.y * ch) * aInstPosScale.w;
+        vec3 wp = aInstPosScale.xyz + vec3(r.x, 0.0, r.y);
+        vUv = aCorner;
+        vMeta = aInstMeta;
+        gl_Position = uViewProj * vec4(wp, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in vec2 vUv;
+      in vec4 vMeta;
+      out vec4 fragColor;
+      void main() {
+        float d = length(vUv);
+        if (d > 1.0) discard;
+        float kind = vMeta.z;
+        float alpha = vMeta.y;
+        if (kind < 0.5) {
+          // Soft dark underwater fish shadow on riverbed
+          float a = smoothstep(1.0, 0.15, d) * alpha;
+          fragColor = vec4(0.02, 0.06, 0.12, a);
+        } else if (kind < 1.5) {
+          // Expanding concentric surface ripple ring
+          float ring = smoothstep(0.14, 0.0, abs(d - 0.82)) + smoothstep(0.12, 0.0, abs(d - 0.52)) * 0.45;
+          fragColor = vec4(0.88, 0.97, 1.0, clamp(ring * alpha, 0.0, 0.9));
+        } else {
+          // Bubbling alpine spring emitter ring
+          float ring = smoothstep(0.18, 0.0, abs(d - 0.72));
+          fragColor = vec4(0.30, 0.90, 1.0, ring * alpha);
+        }
+      }`
+    );
+
+    // 7. Unified Particle Point-Sprite / Billboard Shader (Spray, Mist, Splash, Bubbles, Rain, Snow)
+    this.particleProg = createProgram(
+      gl,
+      `#version 300 es
+      layout(location = 0) in vec4 aPosSize; // x, y, z, size
+      layout(location = 1) in vec2 aTypeLife; // type, normAge (0..1)
+      uniform mat4 uViewProj;
+      uniform float uViewportH;
+      out float vType;
+      out float vAge;
+      void main() {
+        vType = aTypeLife.x;
+        vAge = aTypeLife.y;
+        vec4 clip = uViewProj * vec4(aPosSize.xyz, 1.0);
+        gl_Position = clip;
+        float dist = max(clip.w, 1.0);
+        gl_PointSize = clamp((aPosSize.w * uViewportH * 0.95) / dist, 2.0, 64.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      in float vType;
+      in float vAge;
+      out vec4 fragColor;
+      void main() {
+        vec2 uv = gl_PointCoord * 2.0 - 1.0;
+        float fade = (1.0 - vAge) * smoothstep(0.0, 0.12, vAge);
+
+        if (vType > 3.5 && vType < 4.5) {
+          // RAIN streak (slanted crisp line)
+          float streak = smoothstep(0.28, 0.0, abs(uv.x + uv.y * 0.18)) * (1.0 - abs(uv.y));
+          if (streak < 0.05) discard;
+          fragColor = vec4(0.76, 0.88, 0.98, streak * 0.58);
+          return;
+        }
+
+        float d = length(uv);
+        if (d > 1.0) discard;
+
+        if (vType < 0.5) {
+          // SPRAY / FOAM
+          float a = smoothstep(1.0, 0.2, d) * fade * 0.82;
+          fragColor = vec4(0.93, 0.98, 1.0, a);
+        } else if (vType < 1.5) {
+          // MIST (soft billowing cloud)
+          float a = pow(1.0 - d, 2.2) * fade * 0.34;
+          fragColor = vec4(0.90, 0.96, 1.0, a);
+        } else if (vType < 2.5) {
+          // SPLASH droplet
+          float a = smoothstep(1.0, 0.25, d) * fade * 0.9;
+          fragColor = vec4(0.86, 0.96, 1.0, a);
+        } else if (vType < 3.5) {
+          // BUBBLE (shimmering hollow cyan-white ring)
+          float rim = smoothstep(0.28, 0.0, abs(d - 0.72));
+          float glint = smoothstep(0.32, 0.0, length(uv - vec2(-0.3, -0.3))) * 0.9;
+          float a = clamp(rim * 0.7 + glint, 0.0, 1.0) * fade * 0.85;
+          fragColor = vec4(0.72, 0.96, 1.0, a);
+        } else {
+          // SNOW flake
+          float a = smoothstep(1.0, 0.15, d) * fade * 0.88;
+          fragColor = vec4(0.96, 0.98, 1.0, a);
+        }
+      }`
+    );
+
+    // 8. Interactive 3D Brush Cursor Ring
+    this.cursorProg = createProgram(
+      gl,
+      `#version 300 es
+      layout(location = 0) in vec3 aPos;
+      uniform mat4 uViewProj;
+      void main() {
+        gl_Position = uViewProj * vec4(aPos, 1.0);
+      }`,
+      `#version 300 es
+      precision highp float;
+      uniform vec3 uColor;
+      out vec4 fragColor;
+      void main() {
+        fragColor = vec4(uColor, 0.92);
+      }`
+    );
+  }
+
+  _initBuffers() {
+    const gl = this.gl;
+    const N = this.sim.N;
+
+    // --- Terrain + Plinth Skirt Buffers ---
+    // Top grid: N*N vertices. Skirt: 4 edges * N * 2 vertices.
+    this.terrainGridVerts = N * N;
+    this.skirtVerts = N * 8;
+    this.totalTerrainVerts = this.terrainGridVerts + this.skirtVerts;
+    this.terrainPos = new Float32Array(this.totalTerrainVerts * 3);
+    this.terrainNorm = new Float32Array(this.totalTerrainVerts * 3);
+    this.terrainData = new Float32Array(this.totalTerrainVerts * 4);
+
+    // Build indices for top grid + 4 skirt walls
+    const idx = [];
+    for (let gz = 0; gz < N - 1; gz++) {
+      for (let gx = 0; gx < N - 1; gx++) {
+        const a = gz * N + gx;
+        const b = a + 1;
+        const c = a + N;
+        const d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    // Skirt walls indices (4 walls, each N-1 quads)
+    let base = this.terrainGridVerts;
+    for (let side = 0; side < 4; side++) {
+      for (let k = 0; k < N - 1; k++) {
+        const v0 = base + k * 2;
+        const v1 = v0 + 1;
+        const v2 = v0 + 2;
+        const v3 = v0 + 3;
+        idx.push(v0, v1, v2, v2, v1, v3);
+      }
+      base += N * 2;
+    }
+    this.terrainIndexCount = idx.length;
+
+    this.terrainVao = gl.createVertexArray();
+    gl.bindVertexArray(this.terrainVao);
+    this.terrainPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.terrainPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.terrainPos.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    this.terrainNormBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.terrainNormBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.terrainNorm.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    this.terrainDataBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.terrainDataBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.terrainData.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+
+    this.terrainIdxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.terrainIdxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+
+    // --- Water Surface Buffers (N*N grid) ---
+    this.waterPos = new Float32Array(N * N * 3);
+    this.waterNorm = new Float32Array(N * N * 3);
+    this.waterData = new Float32Array(N * N * 4);
+    const wIdx = [];
+    for (let gz = 0; gz < N - 1; gz++) {
+      for (let gx = 0; gx < N - 1; gx++) {
+        const a = gz * N + gx;
+        wIdx.push(a, a + N, a + 1, a + 1, a + N, a + N + 1);
+      }
+    }
+    this.waterIndexCount = wIdx.length;
+
+    this.waterVao = gl.createVertexArray();
+    gl.bindVertexArray(this.waterVao);
+    this.waterPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.waterPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.waterPos.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    this.waterNormBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.waterNormBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.waterNorm.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    this.waterDataBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.waterDataBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.waterData.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+
+    this.waterIdxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.waterIdxBuf);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(wIdx), gl.STATIC_DRAW);
+
+    // --- Instanced Pines & Rocks ---
+    this.pineMesh = this._createPropVao(buildPineGeometry(), 256);
+    this.rockMesh = this._createPropVao(buildRockGeometry(), 256);
+
+    // --- Instanced Salmon ---
+    const salmonGeo = buildSalmonGeometry();
+    this.salmonVertCount = salmonGeo.vertexCount;
+    this.salmonVao = gl.createVertexArray();
+    gl.bindVertexArray(this.salmonVao);
+
+    const sPos = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, sPos);
+    gl.bufferData(gl.ARRAY_BUFFER, salmonGeo.positions, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const sNorm = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, sNorm);
+    gl.bufferData(gl.ARRAY_BUFFER, salmonGeo.normals, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const sPart = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, sPart);
+    gl.bufferData(gl.ARRAY_BUFFER, salmonGeo.parts, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0);
+
+    this.salmonInstPos = new Float32Array(256 * 4);
+    this.salmonInstMeta = new Float32Array(256 * 4);
+    this.salmonInstPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.salmonInstPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.salmonInstPos.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(3, 1);
+
+    this.salmonInstMetaBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.salmonInstMetaBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.salmonInstMeta.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(4, 1);
+
+    // --- Instanced Quads (Shadows + Ripples + Spring Rings) ---
+    this.maxQuads = 512;
+    this.quadInstPos = new Float32Array(this.maxQuads * 4);
+    this.quadInstMeta = new Float32Array(this.maxQuads * 4);
+    this.quadVao = gl.createVertexArray();
+    gl.bindVertexArray(this.quadVao);
+    const qCorner = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, qCorner);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]),
+      gl.STATIC_DRAW
+    );
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    this.quadPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.quadInstPos.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(1, 1);
+
+    this.quadMetaBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadMetaBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.quadInstMeta.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(2, 1);
+
+    // --- Particles Buffer ---
+    this.maxParticles = 3000;
+    this.partPosSize = new Float32Array(this.maxParticles * 4);
+    this.partTypeLife = new Float32Array(this.maxParticles * 2);
+    this.particleVao = gl.createVertexArray();
+    gl.bindVertexArray(this.particleVao);
+    this.partPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.partPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.partPosSize.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+
+    this.partTypeBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.partTypeBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.partTypeLife.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+
+    // --- Brush Cursor Ring ---
+    this.cursorSegs = 48;
+    this.cursorVerts = new Float32Array(this.cursorSegs * 3);
+    this.cursorVao = gl.createVertexArray();
+    gl.bindVertexArray(this.cursorVao);
+    this.cursorBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.cursorBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.cursorVerts.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindVertexArray(null);
+  }
+
+  _createPropVao(geo, maxInst) {
+    const gl = this.gl;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+
+    const bPos = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+    gl.bufferData(gl.ARRAY_BUFFER, geo.positions, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const bNorm = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bNorm);
+    gl.bufferData(gl.ARRAY_BUFFER, geo.normals, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const bCol = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bCol);
+    gl.bufferData(gl.ARRAY_BUFFER, geo.colors, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 0, 0);
+
+    const instPos = new Float32Array(maxInst * 4);
+    const instRot = new Float32Array(maxInst * 2);
+
+    const bIPos = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bIPos);
+    gl.bufferData(gl.ARRAY_BUFFER, instPos.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(3, 1);
+
+    const bIRot = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bIRot);
+    gl.bufferData(gl.ARRAY_BUFFER, instRot.byteLength, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribDivisor(4, 1);
+
+    return { vao, vertCount: geo.vertexCount, instPos, instRot, bIPos, bIRot, count: 0 };
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = this.canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width * dpr));
+    const h = Math.max(1, Math.floor(rect.height * dpr));
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+    this.viewportW = w;
+    this.viewportH = h;
+    this.gl.viewport(0, 0, w, h);
+  }
+
+  _updateCamera() {
+    const cp = Math.cos(this.camPitch);
+    const sp = Math.sin(this.camPitch);
+    const cy = Math.cos(this.camYaw);
+    const sy = Math.sin(this.camYaw);
+    this.eye[0] = this.camTarget[0] + this.camDist * cp * sy;
+    this.eye[1] = this.camTarget[1] + this.camDist * sp;
+    this.eye[2] = this.camTarget[2] + this.camDist * cp * cy;
+
+    const aspect = this.viewportW / Math.max(1, this.viewportH);
+    const proj = mat4Perspective((42 * Math.PI) / 180, aspect, 0.5, 220.0);
+    const view = mat4LookAt(this.eye, this.camTarget, [0, 1, 0]);
+    this.viewProj = mat4Multiply(proj, view);
+    this.invViewProj = mat4Invert(this.viewProj) || this.invViewProj;
+  }
+
+  /** Raycast normalized screen coords (nx in [-1,1], ny in [-1,1]) onto the heightfield */
+  pickWorld(nx, ny) {
+    const inv = this.invViewProj;
+    const unproject = (z) => {
+      const x = inv[0] * nx + inv[4] * ny + inv[8] * z + inv[12];
+      const y = inv[1] * nx + inv[5] * ny + inv[9] * z + inv[13];
+      const zz = inv[2] * nx + inv[6] * ny + inv[10] * z + inv[14];
+      const w = inv[3] * nx + inv[7] * ny + inv[11] * z + inv[15];
+      return [x / w, y / w, zz / w];
+    };
+    const p0 = unproject(-1);
+    const p1 = unproject(1);
+    let dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+    const len = Math.hypot(dx, dy, dz) || 1;
+    dx /= len; dy /= len; dz /= len;
+
+    const half = this.sim.worldSize * 0.5;
+    let prevT = 0;
+    for (let t = 2.0; t < 130.0; t += 0.55) {
+      const rx = p0[0] + dx * t;
+      const ry = p0[1] + dy * t;
+      const rz = p0[2] + dz * t;
+      if (rx >= -half && rx <= half && rz >= -half && rz <= half) {
+        const s = this.sim.sampleAtWorld(rx, rz);
+        const surf = Math.max(s.groundH, s.surfaceH);
+        if (ry <= surf) {
+          // Refine hit with binary search
+          let lo = prevT, hi = t;
+          for (let k = 0; k < 5; k++) {
+            const mid = (lo + hi) * 0.5;
+            const mx = p0[0] + dx * mid;
+            const my = p0[1] + dy * mid;
+            const mz = p0[2] + dz * mid;
+            const ms = this.sim.sampleAtWorld(mx, mz);
+            if (my <= Math.max(ms.groundH, ms.surfaceH)) hi = mid;
+            else lo = mid;
+          }
+          const hx = p0[0] + dx * hi;
+          const hz = p0[2] + dz * hi;
+          return { x: hx, z: hz };
+        }
+      }
+      prevT = t;
+    }
+    return null;
+  }
+
+  _uploadTerrainAndWater() {
+    const gl = this.gl;
+    const sim = this.sim;
+    const N = sim.N;
+    const inv2L = 1 / (2 * sim.cellSize);
+
+    // Update terrain & water vertex arrays
+    const tPos = this.terrainPos;
+    const tNorm = this.terrainNorm;
+    const tData = this.terrainData;
+    const wPos = this.waterPos;
+    const wNorm = this.waterNorm;
+    const wData = this.waterData;
+
+    for (let gz = 0; gz < N; gz++) {
+      const wz = sim.gridToWorldZ(gz);
+      const row = gz * N;
+      const gzM = Math.max(0, gz - 1);
+      const gzP = Math.min(N - 1, gz + 1);
+      for (let gx = 0; gx < N; gx++) {
+        const i = row + gx;
+        const wx = sim.gridToWorldX(gx);
+        const g = sim.terrain[i] + sim.dam[i];
+        const w = sim.water[i];
+        const surf = g + w;
+
+        const p3 = i * 3;
+        const p4 = i * 4;
+        tPos[p3] = wx;
+        tPos[p3 + 1] = g;
+        tPos[p3 + 2] = wz;
+
+        tData[p4] = w;
+        tData[p4 + 1] = sim.wetness[i];
+        tData[p4 + 2] = sim.dam[i];
+        tData[p4 + 3] = 0.0;
+
+        wPos[p3] = wx;
+        wPos[p3 + 1] = w > 0.01 ? surf : g - 0.08;
+        wPos[p3 + 2] = wz;
+
+        wData[p4] = w;
+        wData[p4 + 1] = sim.velX[i];
+        wData[p4 + 2] = sim.velZ[i];
+        wData[p4 + 3] = sim.foam[i];
+
+        // Terrain normal
+        const gxM = Math.max(0, gx - 1);
+        const gxP = Math.min(N - 1, gx + 1);
+        const gL = sim.terrain[row + gxM] + sim.dam[row + gxM];
+        const gR = sim.terrain[row + gxP] + sim.dam[row + gxP];
+        const gT = sim.terrain[gzM * N + gx] + sim.dam[gzM * N + gx];
+        const gB = sim.terrain[gzP * N + gx] + sim.dam[gzP * N + gx];
+        let nx = -(gR - gL) * inv2L;
+        let ny = 1.0;
+        let nz = -(gB - gT) * inv2L;
+        let nl = Math.hypot(nx, ny, nz) || 1;
+        tNorm[p3] = nx / nl;
+        tNorm[p3 + 1] = ny / nl;
+        tNorm[p3 + 2] = nz / nl;
+
+        // Water surface normal
+        const sL = gL + sim.water[row + gxM];
+        const sR = gR + sim.water[row + gxP];
+        const sT = gT + sim.water[gzM * N + gx];
+        const sB = gB + sim.water[gzP * N + gx];
+        nx = -(sR - sL) * inv2L;
+        ny = 1.0;
+        nz = -(sB - sT) * inv2L;
+        nl = Math.hypot(nx, ny, nz) || 1;
+        wNorm[p3] = nx / nl;
+        wNorm[p3 + 1] = ny / nl;
+        wNorm[p3 + 2] = nz / nl;
+      }
+    }
+
+    // Update 4 tabletop diorama plinth skirts
+    const plinthBottom = -3.4;
+    let vOff = this.terrainGridVerts;
+    const writeSkirtSide = (getCell, normal) => {
+      for (let k = 0; k < N; k++) {
+        const [gx, gz] = getCell(k);
+        const i = gz * N + gx;
+        const wx = sim.gridToWorldX(gx);
+        const wz = sim.gridToWorldZ(gz);
+        const g = sim.terrain[i] + sim.dam[i];
+
+        for (let b = 0; b < 2; b++) {
+          const vi = vOff++;
+          tPos[vi * 3] = wx;
+          tPos[vi * 3 + 1] = b === 0 ? g : plinthBottom;
+          tPos[vi * 3 + 2] = wz;
+          tNorm[vi * 3] = normal[0];
+          tNorm[vi * 3 + 1] = normal[1];
+          tNorm[vi * 3 + 2] = normal[2];
+          tData[vi * 4] = 0;
+          tData[vi * 4 + 1] = 0;
+          tData[vi * 4 + 2] = 0;
+          tData[vi * 4 + 3] = 1.0; // isSkirt = 1
+        }
+      }
+    };
+    writeSkirtSide((k) => [k, 0], [0, 0, -1]);
+    writeSkirtSide((k) => [N - 1 - k, N - 1], [0, 0, 1]);
+    writeSkirtSide((k) => [0, N - 1 - k], [-1, 0, 0]);
+    writeSkirtSide((k) => [N - 1, k], [1, 0, 0]);
+
+    // Upload buffers
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.terrainPosBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, tPos);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.terrainNormBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, tNorm);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.terrainDataBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, tData);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.waterPosBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, wPos);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.waterNormBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, wNorm);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.waterDataBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, wData);
+
+    // Update pines & rocks when terrain changed
+    if (sim.terrainDirty) {
+      let pCount = 0;
+      let rCount = 0;
+      for (let k = 0; k < sim.props.length; k++) {
+        const pr = sim.props[k];
+        const s = sim.sampleAtWorld(pr.x, pr.z);
+        if (s.waterD > 0.55) continue; // hide trees if flooded deep
+        if (pr.type === "pine" && pCount < 256) {
+          this.pineMesh.instPos[pCount * 4] = pr.x;
+          this.pineMesh.instPos[pCount * 4 + 1] = s.groundH - 0.08;
+          this.pineMesh.instPos[pCount * 4 + 2] = pr.z;
+          this.pineMesh.instPos[pCount * 4 + 3] = pr.scale;
+          this.pineMesh.instRot[pCount * 2] = pr.rot;
+          this.pineMesh.instRot[pCount * 2 + 1] = pr.tint;
+          pCount++;
+        } else if (pr.type === "rock" && rCount < 256) {
+          this.rockMesh.instPos[rCount * 4] = pr.x;
+          this.rockMesh.instPos[rCount * 4 + 1] = s.groundH - 0.05;
+          this.rockMesh.instPos[rCount * 4 + 2] = pr.z;
+          this.rockMesh.instPos[rCount * 4 + 3] = pr.scale;
+          this.rockMesh.instRot[rCount * 2] = pr.rot;
+          this.rockMesh.instRot[rCount * 2 + 1] = pr.tint;
+          rCount++;
+        }
+      }
+      this.pineMesh.count = pCount;
+      this.rockMesh.count = rCount;
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.pineMesh.bIPos);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.pineMesh.instPos.subarray(0, pCount * 4));
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.pineMesh.bIRot);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.pineMesh.instRot.subarray(0, pCount * 2));
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.rockMesh.bIPos);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.rockMesh.instPos.subarray(0, rCount * 4));
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.rockMesh.bIRot);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.rockMesh.instRot.subarray(0, rCount * 2));
+      sim.terrainDirty = false;
+    }
+  }
+
+  render(salmonSystem, particleSystem, rippleSystem) {
+    const t0 = performance.now();
+    const gl = this.gl;
+    this.resize();
+    this._updateCamera();
+    this._uploadTerrainAndWater();
+
+    const weatherVal = this.weather === "rain" ? 1.0 : this.weather === "snow" ? 2.0 : 0.0;
+    const sunDir = [-0.52, 0.78, -0.35];
+
+    gl.clearColor(0.18, 0.34, 0.52, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    // 1. Sky Dome
+    gl.disable(gl.DEPTH_TEST);
+    gl.depthMask(false);
+    gl.useProgram(this.skyProg);
+    gl.uniform1f(gl.getUniformLocation(this.skyProg, "uWeather"), weatherVal);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    // 2. Opaque Diorama Terrain + Plinth + Caustics
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.useProgram(this.terrainProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.terrainProg, "uViewProj"), false, this.viewProj);
+    gl.uniform1f(gl.getUniformLocation(this.terrainProg, "uTime"), this.sim.simTime);
+    gl.uniform1f(gl.getUniformLocation(this.terrainProg, "uCausticStrength"), this.causticStrength);
+    gl.uniform1f(gl.getUniformLocation(this.terrainProg, "uWeather"), weatherVal);
+    gl.uniform1f(gl.getUniformLocation(this.terrainProg, "uOceanLevel"), this.sim.oceanLevel);
+    gl.uniform3fv(gl.getUniformLocation(this.terrainProg, "uSunDir"), sunDir);
+    gl.bindVertexArray(this.terrainVao);
+    gl.drawElements(gl.TRIANGLES, this.terrainIndexCount, gl.UNSIGNED_INT, 0);
+
+    // 3. Instanced Pines & Mossy Boulders
+    gl.useProgram(this.propProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.propProg, "uViewProj"), false, this.viewProj);
+    gl.uniform3fv(gl.getUniformLocation(this.propProg, "uSunDir"), sunDir);
+    gl.uniform1f(gl.getUniformLocation(this.propProg, "uWeather"), weatherVal);
+    if (this.pineMesh.count > 0) {
+      gl.bindVertexArray(this.pineMesh.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, this.pineMesh.vertCount, this.pineMesh.count);
+    }
+    if (this.rockMesh.count > 0) {
+      gl.bindVertexArray(this.rockMesh.vao);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, this.rockMesh.vertCount, this.rockMesh.count);
+    }
+
+    // 4. Underwater Salmon Shadows (blended onto riverbed BEFORE salmon & water)
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    let qCount = 0;
+    if (salmonSystem && salmonSystem.fish.length > 0) {
+      for (let i = 0; i < salmonSystem.fish.length && qCount < this.maxQuads; i++) {
+        const f = salmonSystem.fish[i];
+        this.quadInstPos[qCount * 4] = f.x;
+        this.quadInstPos[qCount * 4 + 1] = f.groundY + 0.04;
+        this.quadInstPos[qCount * 4 + 2] = f.z;
+        this.quadInstPos[qCount * 4 + 3] = f.size * 0.92;
+        this.quadInstMeta[qCount * 4] = f.heading;
+        this.quadInstMeta[qCount * 4 + 1] = f.state === "leap" ? 0.25 : 0.44;
+        this.quadInstMeta[qCount * 4 + 2] = 0.0; // shadow
+        this.quadInstMeta[qCount * 4 + 3] = 0.0;
+        qCount++;
+      }
+    }
+    if (qCount > 0) {
+      gl.useProgram(this.quadProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.quadProg, "uViewProj"), false, this.viewProj);
+      gl.bindVertexArray(this.quadVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quadPosBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.quadInstPos.subarray(0, qCount * 4));
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quadMetaBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.quadInstMeta.subarray(0, qCount * 4));
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, qCount);
+    }
+
+    // 5. Instanced 3D Low-Poly Salmon (opaque, depth-tested — visible underwater AND breaching!)
+    if (salmonSystem && salmonSystem.fish.length > 0) {
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      const count = Math.min(salmonSystem.fish.length, 256);
+      for (let i = 0; i < count; i++) {
+        const f = salmonSystem.fish[i];
+        this.salmonInstPos[i * 4] = f.x;
+        this.salmonInstPos[i * 4 + 1] = f.y;
+        this.salmonInstPos[i * 4 + 2] = f.z;
+        this.salmonInstPos[i * 4 + 3] = f.size;
+        this.salmonInstMeta[i * 4] = f.heading;
+        this.salmonInstMeta[i * 4 + 1] = f.pitch;
+        this.salmonInstMeta[i * 4 + 2] = f.phase;
+        this.salmonInstMeta[i * 4 + 3] = f.variant;
+      }
+      gl.useProgram(this.salmonProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.salmonProg, "uViewProj"), false, this.viewProj);
+      gl.uniform3fv(gl.getUniformLocation(this.salmonProg, "uSunDir"), sunDir);
+      gl.bindVertexArray(this.salmonVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.salmonInstPosBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.salmonInstPos.subarray(0, count * 4));
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.salmonInstMetaBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.salmonInstMeta.subarray(0, count * 4));
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, this.salmonVertCount, count);
+    }
+
+    // 6. Translucent Water Surface (with 3 live modes + Split-Screen Wipe!)
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.useProgram(this.waterProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.waterProg, "uViewProj"), false, this.viewProj);
+    gl.uniform1f(gl.getUniformLocation(this.waterProg, "uTime"), this.sim.simTime);
+    gl.uniform3fv(gl.getUniformLocation(this.waterProg, "uEye"), this.eye);
+    gl.uniform3fv(gl.getUniformLocation(this.waterProg, "uSunDir"), sunDir);
+    gl.uniform1f(gl.getUniformLocation(this.waterProg, "uViewportW"), this.viewportW);
+    gl.uniform1i(gl.getUniformLocation(this.waterProg, "uSplitEnabled"), this.splitEnabled ? 1 : 0);
+    gl.uniform1f(gl.getUniformLocation(this.waterProg, "uSplitX"), this.splitX);
+    gl.uniform1i(gl.getUniformLocation(this.waterProg, "uModeLeft"), this.renderModeLeft);
+    gl.uniform1i(gl.getUniformLocation(this.waterProg, "uModeRight"), this.renderModeRight);
+    gl.uniform1f(gl.getUniformLocation(this.waterProg, "uClarity"), this.waterClarity);
+    gl.uniform1f(gl.getUniformLocation(this.waterProg, "uFoamStrength"), this.foamStrength);
+    gl.uniform1f(gl.getUniformLocation(this.waterProg, "uWaveStrength"), this.waveStrength);
+    gl.uniform1f(gl.getUniformLocation(this.waterProg, "uWeather"), weatherVal);
+    gl.bindVertexArray(this.waterVao);
+    gl.drawElements(gl.TRIANGLES, this.waterIndexCount, gl.UNSIGNED_INT, 0);
+
+    // 7. Surface Ripple Rings + Spring Emitter Rings
+    let rCount = 0;
+    if (rippleSystem) {
+      for (let i = 0; i < rippleSystem.max && rCount < this.maxQuads; i++) {
+        if (!rippleSystem.active[i]) continue;
+        const normAge = rippleSystem.age[i] / rippleSystem.life[i];
+        this.quadInstPos[rCount * 4] = rippleSystem.x[i];
+        this.quadInstPos[rCount * 4 + 1] = rippleSystem.y[i] + 0.03;
+        this.quadInstPos[rCount * 4 + 2] = rippleSystem.z[i];
+        this.quadInstPos[rCount * 4 + 3] = (0.18 + normAge * rippleSystem.maxRadius[i]);
+        this.quadInstMeta[rCount * 4] = 0;
+        this.quadInstMeta[rCount * 4 + 1] = (1.0 - normAge) * 0.65;
+        this.quadInstMeta[rCount * 4 + 2] = 1.0; // ripple
+        this.quadInstMeta[rCount * 4 + 3] = 0;
+        rCount++;
+      }
+    }
+    // Spring rings
+    for (let s = 0; s < this.sim.springs.length && rCount < this.maxQuads; s++) {
+      const sp = this.sim.springs[s];
+      const idx = sp.gz * this.sim.N + sp.gx;
+      const wx = this.sim.gridToWorldX(sp.gx);
+      const wz = this.sim.gridToWorldZ(sp.gz);
+      const wy = this.sim.terrain[idx] + this.sim.dam[idx] + this.sim.water[idx] + 0.06;
+      const pulse = 0.65 + 0.25 * Math.sin(this.sim.simTime * 4.5 + s);
+      this.quadInstPos[rCount * 4] = wx;
+      this.quadInstPos[rCount * 4 + 1] = wy;
+      this.quadInstPos[rCount * 4 + 2] = wz;
+      this.quadInstPos[rCount * 4 + 3] = pulse;
+      this.quadInstMeta[rCount * 4] = 0;
+      this.quadInstMeta[rCount * 4 + 1] = 0.85;
+      this.quadInstMeta[rCount * 4 + 2] = 2.0; // spring
+      this.quadInstMeta[rCount * 4 + 3] = 0;
+      rCount++;
+    }
+    if (rCount > 0) {
+      gl.useProgram(this.quadProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.quadProg, "uViewProj"), false, this.viewProj);
+      gl.bindVertexArray(this.quadVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quadPosBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.quadInstPos.subarray(0, rCount * 4));
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quadMetaBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.quadInstMeta.subarray(0, rCount * 4));
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, rCount);
+    }
+
+    // 8. Unified Particles (Spray, Mist, Splash, Bubbles, Rain, Snow)
+    if (particleSystem && particleSystem.activeCount > 0) {
+      let pCount = 0;
+      for (let i = 0; i < particleSystem.max && pCount < this.maxParticles; i++) {
+        if (!particleSystem.active[i]) continue;
+        this.partPosSize[pCount * 4] = particleSystem.x[i];
+        this.partPosSize[pCount * 4 + 1] = particleSystem.y[i];
+        this.partPosSize[pCount * 4 + 2] = particleSystem.z[i];
+        this.partPosSize[pCount * 4 + 3] = particleSystem.size[i];
+        this.partTypeLife[pCount * 2] = particleSystem.type[i];
+        this.partTypeLife[pCount * 2 + 1] = particleSystem.age[i] / particleSystem.life[i];
+        pCount++;
+      }
+      if (pCount > 0) {
+        gl.useProgram(this.particleProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(this.particleProg, "uViewProj"), false, this.viewProj);
+        gl.uniform1f(gl.getUniformLocation(this.particleProg, "uViewportH"), this.viewportH);
+        gl.bindVertexArray(this.particleVao);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.partPosBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.partPosSize.subarray(0, pCount * 4));
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.partTypeBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.partTypeLife.subarray(0, pCount * 2));
+        gl.drawArrays(gl.POINTS, 0, pCount);
+      }
+    }
+
+    // 9. Interactive 3D Brush Ring Cursor
+    if (this.cursorActive) {
+      for (let k = 0; k < this.cursorSegs; k++) {
+        const a = (k / this.cursorSegs) * Math.PI * 2;
+        const cx = this.cursorX + Math.cos(a) * this.cursorRadius;
+        const cz = this.cursorZ + Math.sin(a) * this.cursorRadius;
+        const s = this.sim.sampleAtWorld(cx, cz);
+        this.cursorVerts[k * 3] = cx;
+        this.cursorVerts[k * 3 + 1] = Math.max(s.groundH, s.surfaceH) + 0.16;
+        this.cursorVerts[k * 3 + 2] = cz;
+      }
+      gl.useProgram(this.cursorProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.cursorProg, "uViewProj"), false, this.viewProj);
+      gl.uniform3fv(gl.getUniformLocation(this.cursorProg, "uColor"), this.cursorColor);
+      gl.bindVertexArray(this.cursorVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.cursorBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.cursorVerts);
+      gl.drawArrays(gl.LINE_LOOP, 0, this.cursorSegs);
+    }
+
+    gl.depthMask(true);
+    gl.bindVertexArray(null);
+    this.lastRenderMs = performance.now() - t0;
+  }
+}
+
+// === APP SHELL & INTERACTION ===
+const canvas = document.getElementById("glcanvas");
+const sim = new WaterSimulation(GRID_SIZE);
+const salmon = new SalmonSystem();
+const particles = new ParticleSystem();
+const ripples = new RippleSystem();
+salmon.reset(sim);
+const renderer = new WaterRenderer(canvas, sim);
+const MODE_NAMES = ["Stylized RPG", "Fast Mobile", "Optical Refract"];
+const TOOL_COLORS = {
+  pour: [0.22, 0.85, 1.0], drain: [0.95, 0.72, 0.30], flood: [0.18, 0.60, 1.0],
+  carve: [0.92, 0.56, 0.28], spring: [0.25, 0.98, 0.82], dam: [0.85, 0.82, 0.72],
+  breakDam: [1.0, 0.35, 0.28], fish: [1.0, 0.42, 0.32],
+};
+let activeTool = "pour", brushRadius = 2.6, brushStrength = 1.2, orbitToggle = false;
+const drawer = document.getElementById("drawer");
+const btnDrawer = document.getElementById("btnDrawer");
+const btnOrbitToggle = document.getElementById("btnOrbitToggle");
+const splitDivider = document.getElementById("splitDivider");
+const splitHandle = document.getElementById("splitHandle");
+const demoBanner = document.getElementById("demoBanner");
+const metricsGrid = document.getElementById("metricsGrid");
+if (window.innerWidth <= 640) { drawer.classList.add("hidden"); } else { btnDrawer.classList.add("btn-active"); }
+btnDrawer.addEventListener("click", () => {
+  const hidden = drawer.classList.toggle("hidden");
+  btnDrawer.classList.toggle("btn-active", !hidden);
+});
+document.getElementById("hudToggleBtn").addEventListener("click", () => { metricsGrid.classList.toggle("compact"); });
+function updateOrbitUI() {
+  btnOrbitToggle.classList.toggle("orbit-active", orbitToggle);
+  btnOrbitToggle.textContent = orbitToggle ? "🖌 Paint" : "🎥 Orbit";
+  canvas.classList.toggle("orbit-mode", orbitToggle);
+  if (orbitToggle) renderer.cursorActive = false;
+}
+btnOrbitToggle.addEventListener("click", () => { orbitToggle = !orbitToggle; updateOrbitUI(); });
+document.querySelectorAll("#brushDock .tool-btn[data-tool]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activeTool = btn.dataset.tool; orbitToggle = false; updateOrbitUI();
+    document.querySelectorAll("#brushDock .tool-btn[data-tool]").forEach((b) => b.classList.toggle("active", b === btn));
+    renderer.cursorColor = TOOL_COLORS[activeTool] || [0.3, 0.85, 1.0];
+  });
+});
+function updateSplitUI() {
+  const on = renderer.splitEnabled;
+  splitDivider.style.display = on ? "block" : "none";
+  splitHandle.style.display = on ? "block" : "none";
+  document.getElementById("splitRightWrap").style.display = on ? "block" : "none";
+  const pct = (renderer.splitX * 100).toFixed(2) + "%";
+  splitDivider.style.left = pct;
+  splitHandle.style.left = pct;
+  splitHandle.textContent = "◀ " + MODE_NAMES[renderer.renderModeLeft] + " | " + MODE_NAMES[renderer.renderModeRight] + " ▶";
+  document.getElementById("lblRenderMode").textContent = on ? "Split Compare" : "Mode " + ["A","B","C"][renderer.renderModeLeft];
+}
+document.querySelectorAll("#renderModeGroup .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    renderer.renderModeLeft = Number(btn.dataset.mode);
+    document.querySelectorAll("#renderModeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    updateSplitUI();
+  });
+});
+document.querySelectorAll("#renderRightGroup .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    renderer.renderModeRight = Number(btn.dataset.mode);
+    document.querySelectorAll("#renderRightGroup .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    updateSplitUI();
+  });
+});
+document.getElementById("chkSplit").addEventListener("change", (e) => { renderer.splitEnabled = e.target.checked; updateSplitUI(); });
+let draggingSplit = false;
+splitHandle.addEventListener("pointerdown", (e) => { draggingSplit = true; splitHandle.setPointerCapture(e.pointerId); e.stopPropagation(); });
+window.addEventListener("pointermove", (e) => {
+  if (!draggingSplit) return;
+  renderer.splitX = clamp(e.clientX / Math.max(1, window.innerWidth), 0.08, 0.92);
+  updateSplitUI();
+});
+window.addEventListener("pointerup", () => { draggingSplit = false; });
+document.querySelectorAll("#simModeGroup .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    sim.simMode = btn.dataset.sim;
+    document.querySelectorAll("#simModeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+    document.getElementById("lblSimMode").textContent = sim.simMode === "pipe" ? "Pipe" : "Cellular";
+  });
+});
+document.getElementById("chkErosion").addEventListener("change", (e) => { sim.erosionEnabled = e.target.checked; });
+function setWeather(w) {
+  particles.weather = w; renderer.weather = w; sim.rainIntensity = w === "rain" ? 0.35 : 0.0;
+  document.querySelectorAll("#weatherGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.weather === w));
+}
+document.querySelectorAll("#weatherGroup .seg-btn").forEach((btn) => { btn.addEventListener("click", () => setWeather(btn.dataset.weather)); });
+function bindSlider(id, valId, onChange) {
+  const el = document.getElementById(id), out = document.getElementById(valId);
+  el.addEventListener("input", () => { const v = Number(el.value); out.textContent = v.toFixed(el.step === "0.05" ? 2 : 1); onChange(v); });
+}
+bindSlider("sSize", "vSize", (v) => { brushRadius = v; renderer.cursorRadius = v; });
+bindSlider("sStrength", "vStrength", (v) => { brushStrength = v; });
+bindSlider("sClarity", "vClarity", (v) => { renderer.waterClarity = v; });
+bindSlider("sCaustics", "vCaustics", (v) => { renderer.causticStrength = v; });
+bindSlider("sFoam", "vFoam", (v) => { renderer.foamStrength = v; });
+bindSlider("sErosion", "vErosion", (v) => { sim.erosionRate = v; });
+document.getElementById("btnDamDemo").addEventListener("click", () => {
+  sim.startDamBreakDemo((wx, wz, count) => {
+    salmon.spawnSchool(sim, wx, wz, count);
+    particles.spawnSplashBurst(wx, sim.sampleAtWorld(wx, wz).surfaceH, wz, 10, 0.9);
+  });
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+  sim.resetMap(); salmon.reset(sim); particles.clear(); ripples.clear(); setWeather("clear");
+});
+const pointers = new Map();
+let isPainting = false, isOrbiting = false, lastOrbitX = 0, lastOrbitY = 0, lastPinchDist = 0, lastFishSpawnTime = 0, paintWorld = null;
+function screenToNDC(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  return [((clientX - rect.left) / rect.width) * 2 - 1, -(((clientY - rect.top) / rect.height) * 2 - 1)];
+}
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+canvas.addEventListener("pointerdown", (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    isPainting = false; isOrbiting = true;
+    const pts = [...pointers.values()];
+    lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    lastOrbitX = (pts[0].x + pts[1].x) * 0.5; lastOrbitY = (pts[0].y + pts[1].y) * 0.5;
+    return;
+  }
+  const wantOrbit = orbitToggle || e.button === 2 || e.button === 1 || e.shiftKey;
+  if (wantOrbit) { isOrbiting = true; lastOrbitX = e.clientX; lastOrbitY = e.clientY; } else {
+    isPainting = true;
+    const [nx, ny] = screenToNDC(e.clientX, e.clientY);
+    paintWorld = renderer.pickWorld(nx, ny);
+    if (paintWorld) {
+      renderer.cursorActive = true; renderer.cursorX = paintWorld.x; renderer.cursorZ = paintWorld.z; renderer.cursorRadius = brushRadius;
+      if (activeTool === "spring") sim.applyBrush("spring", paintWorld.x, paintWorld.z, brushRadius, brushStrength, 0.032);
+      else if (activeTool === "fish") {
+        salmon.spawnSchool(sim, paintWorld.x, paintWorld.z, 8);
+        const s = sim.sampleAtWorld(paintWorld.x, paintWorld.z);
+        particles.spawnSplashBurst(paintWorld.x, s.surfaceH, paintWorld.z, 8, 0.85);
+        ripples.spawn(paintWorld.x, s.surfaceH + 0.03, paintWorld.z, 1.5, 1.0);
+        lastFishSpawnTime = performance.now();
+      }
+    }
+  }
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const cx = (pts[0].x + pts[1].x) * 0.5, cy = (pts[0].y + pts[1].y) * 0.5;
+    if (lastPinchDist > 0) renderer.camDist = clamp(renderer.camDist * (lastPinchDist / Math.max(10, dist)), 18, 80);
+    renderer.camYaw -= (cx - lastOrbitX) * 0.007;
+    renderer.camPitch = clamp(renderer.camPitch + (cy - lastOrbitY) * 0.006, 0.22, 1.38);
+    lastPinchDist = dist; lastOrbitX = cx; lastOrbitY = cy; return;
+  }
+  if (isOrbiting) {
+    renderer.camYaw -= (e.clientX - lastOrbitX) * 0.0075;
+    renderer.camPitch = clamp(renderer.camPitch + (e.clientY - lastOrbitY) * 0.0065, 0.22, 1.38);
+    lastOrbitX = e.clientX; lastOrbitY = e.clientY; return;
+  }
+  if (!orbitToggle) {
+    const [nx, ny] = screenToNDC(e.clientX, e.clientY);
+    const hit = renderer.pickWorld(nx, ny);
+    paintWorld = hit;
+    if (hit) { renderer.cursorActive = true; renderer.cursorX = hit.x; renderer.cursorZ = hit.z; renderer.cursorRadius = brushRadius; }
+    else renderer.cursorActive = false;
+  }
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) lastPinchDist = 0;
+  if (pointers.size === 0) { isPainting = false; isOrbiting = false; }
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("pointerleave", () => { if (!isPainting) renderer.cursorActive = false; });
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); renderer.camDist = clamp(renderer.camDist * (1 + e.deltaY * 0.0011), 18, 82); }, { passive: false });
+let lastTime = performance.now(), smoothFps = 60, smoothFrameMs = 16.6, smoothSimMs = 1.5, smoothRenMs = 3.0, hudTick = 0;
+const elFps = document.getElementById("mFps"), elFrame = document.getElementById("mFrame"), elSim = document.getElementById("mSim"),
+      elRen = document.getElementById("mRen"), elWet = document.getElementById("mWet"), elFish = document.getElementById("mFish"), elPart = document.getElementById("mPart");
+function frame(now) {
+  const rawDt = (now - lastTime) * 0.001; lastTime = now;
+  const dt = clamp(rawDt, 0.004, 0.04);
+  if (isPainting && paintWorld) {
+    if (activeTool === "fish") {
+      if (now - lastFishSpawnTime > 240) { salmon.spawnSchool(sim, paintWorld.x, paintWorld.z, 6); lastFishSpawnTime = now; }
+    } else if (activeTool !== "spring") {
+      sim.applyBrush(activeTool, paintWorld.x, paintWorld.z, brushRadius, brushStrength, dt);
+    }
+  }
+  sim.step(dt); particles.update(dt, sim, ripples); salmon.update(dt, sim, particles, ripples); ripples.update(dt);
+  renderer.render(salmon, particles, ripples);
+  if (sim.demoSequence) { demoBanner.style.display = "block"; demoBanner.textContent = "Dam-Break Demo · " + sim.demoSequence.phase; }
+  else demoBanner.style.display = "none";
+  const frameMs = Math.max(1, rawDt * 1000), fps = 1000 / frameMs;
+  smoothFps = smoothFps * 0.9 + fps * 0.1; smoothFrameMs = smoothFrameMs * 0.9 + frameMs * 0.1;
+  smoothSimMs = smoothSimMs * 0.9 + sim.lastStepMs * 0.1; smoothRenMs = smoothRenMs * 0.9 + renderer.lastRenderMs * 0.1;
+  if (++hudTick === 1 || hudTick % 6 === 0) {
+    elFps.textContent = Math.round(smoothFps); elFrame.textContent = smoothFrameMs.toFixed(1) + "ms";
+    elSim.textContent = smoothSimMs.toFixed(2) + "ms"; elRen.textContent = smoothRenMs.toFixed(2) + "ms";
+    elWet.textContent = sim.wetCellCount; elFish.textContent = salmon.fish.length; elPart.textContent = particles.activeCount;
+  }
+  requestAnimationFrame(frame);
+}
+window.__LANDBOX_WATER_BENCH__ = {
+  getMetrics() {
+    return {
+      fps: Number(smoothFps.toFixed(1)), frameMs: Number(smoothFrameMs.toFixed(2)),
+      simMs: Number(smoothSimMs.toFixed(2)), renderMs: Number(smoothRenMs.toFixed(2)),
+      wetCells: sim.wetCellCount, waterfallCells: sim.waterfallCellCount,
+      totalEroded: Number(sim.totalEroded.toFixed(4)), salmonCount: salmon.fish.length,
+      salmonBreaches: salmon.breachCount, activeParticles: particles.activeCount,
+      activeRipples: ripples.activeCount, renderModeLeft: renderer.renderModeLeft,
+      renderModeRight: renderer.renderModeRight, splitEnabled: renderer.splitEnabled,
+      splitX: renderer.splitX, simMode: sim.simMode, weather: particles.weather,
+      erosionEnabled: sim.erosionEnabled,
+    };
+  },
+  setRenderMode(left = 0, right = 1, splitEnabled = false, splitX = 0.5) {
+    renderer.renderModeLeft = left; renderer.renderModeRight = right;
+    renderer.splitEnabled = Boolean(splitEnabled); renderer.splitX = clamp(splitX, 0.08, 0.92);
+    document.getElementById("chkSplit").checked = renderer.splitEnabled;
+    document.querySelectorAll("#renderModeGroup .seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.mode) === left));
+    document.querySelectorAll("#renderRightGroup .seg-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.mode) === right));
+    updateSplitUI();
+  },
+  setSimMode(mode) {
+    sim.simMode = mode === "cellular" ? "cellular" : "pipe";
+    document.querySelectorAll("#simModeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.sim === sim.simMode));
+    document.getElementById("lblSimMode").textContent = sim.simMode === "pipe" ? "Pipe" : "Cellular";
+  },
+  setWeather(w) { setWeather(w); },
+  setBrush(tool, radius = 2.6, strength = 1.2) { activeTool = tool; brushRadius = radius; brushStrength = strength; },
+  applyBrushAt(tool, wx, wz, steps = 15) {
+    for (let i = 0; i < steps; i++) {
+      if (tool === "fish") salmon.spawnSchool(sim, wx, wz, 4);
+      else sim.applyBrush(tool, wx, wz, brushRadius, brushStrength, 0.032);
+      sim.step(0.032); particles.update(0.032, sim, ripples); salmon.update(0.032, sim, particles, ripples); ripples.update(0.032);
+    }
+  },
+  startDamBreakDemo() { document.getElementById("btnDamDemo").click(); },
+  resetMap() { document.getElementById("btnReset").click(); },
+  setCamera(yaw, pitch, dist, target) {
+    if (typeof yaw === "number") renderer.camYaw = yaw;
+    if (typeof pitch === "number") renderer.camPitch = pitch;
+    if (typeof dist === "number") renderer.camDist = dist;
+    if (Array.isArray(target) && target.length === 3) renderer.camTarget = target.slice();
+  },
+};
+window.addEventListener("resize", () => renderer.resize());
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
