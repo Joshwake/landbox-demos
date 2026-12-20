@@ -8,16 +8,16 @@ Flow: **Research → Specs / Data → Demos / Models → Astra final code.**
 
 > **Team workflow (approved by Josh, Dec 19, 2026):** [TEAM-WORKFLOW.md](TEAM-WORKFLOW.md). Water Sprint priorities for Bob, DBuggy, Booky, Mocky, and Landbox, plus what Astra retains.
 
-## Active Water Sprint (In Progress)
+## Active Water Sprint (2 of 4 delivered)
 
 Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototypes, and testing only. No production changes from the crew. Packets appear below as they are delivered and frozen.
 
-| Priority | Owner | Work | Upcoming location |
+| Priority | Owner | Work | Location |
 |---|---|---|---|
-| 1 🔴 | Multibob (Bob) | Water & particle research: standalone interactive demos on a shared miniature landscape (rendering, living water, moving water, water brushes, particles, pour → dam → fish → break-dam play loop) | `07-water-and-particles/` (not yet delivered) |
-| 2 🔴 | DBuggy | Alpha 15 performance & brush diagnostics: snow brush slowdown, plateau elevation, sustained paint/sculpt, mid-zoom vegetation, extended-session memory, save/recovery/WebGL context loss; benchmarks Bob's water demos once frozen | QA report, linked here when delivered |
-| 3 🟢 | Booky | Ecological & aquatic research: biogeography DB + 5 reference regions, expanded to aquatic ecosystems, starting with Alaska salmon and Tamarindo tropical coastal ecosystems | `08-aquatic-and-regional-ecology/` (not yet delivered) |
-| 4 🟢 | Mocky | 3 standalone interaction & icon prototypes: The Wheel, Water tool palette, Plateau preview (no production UI changes) | `09-ui-prototypes/` (not yet delivered) |
+| 1 🔴 | Multibob (Bob) | Water & particle research: standalone interactive demos on a shared miniature landscape (rendering, living water, moving water, water brushes, particles, pour → dam → fish → break-dam play loop) | [`07-water-and-particles/`](07-water-and-particles/) — **Ready** · [Live demo](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html) |
+| 2 🔴 | DBuggy | Alpha 15 performance & brush diagnostics: snow brush slowdown, plateau elevation, sustained paint/sculpt, mid-zoom vegetation, extended-session memory, save/recovery/WebGL context loss; benchmarks Bob's water demos once frozen | **In Progress** · QA report, linked here when delivered |
+| 3 🟢 | Booky | Ecological & aquatic research: biogeography DB + 5 reference regions, expanded to aquatic ecosystems, starting with Alaska salmon and Tamarindo tropical coastal ecosystems | [`08-aquatic-and-regional-ecology/`](08-aquatic-and-regional-ecology/) — **Ready** (Wave A; Wave B Southern Utah, Serengeti, New Zealand still to come) |
+| 4 🟢 | Mocky | 3 standalone interaction & icon prototypes: The Wheel, Water tool palette, Plateau preview (no production UI changes) | **In Progress** · `09-ui-prototypes/` (not yet delivered) |
 | 5 | Landbox | Coordination: workflow, demos, this handoff index | [TEAM-WORKFLOW.md](TEAM-WORKFLOW.md) |
 
 [`06-timeline/`](06-timeline/) is live as a reference. Further Timeline development is **on hold**.
@@ -26,18 +26,21 @@ Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototyp
 
 | Packet | Status | What it holds | Start with |
 |---|---|---|---|
-| [`00-specs-and-reviews/`](00-specs-and-reviews/) | **Ready** | Biome Pack spec, biome classification research, alpha.11 reviews | [`biome-packs-v2-spec.md`](00-specs-and-reviews/biome-packs-v2-spec.md) |
+| [`00-specs-and-reviews/`](00-specs-and-reviews/) | **Ready** | Biome Pack spec, biome classification research, alpha.11 reviews | [`biome-packs-v2-spec.md`](00-specs-and-reviews/biome-packs-v2-spec.md) (now includes **§1.5 Border Hysteresis & Smooth Ecotone Blending**, commit `11b6602`) |
 | [`01-resolve-14-biomes/`](01-resolve-14-biomes/) | **Ready** | RESOLVE 2017 catalog + 0.25° (lat, lon) → biome lookup | [`BRIEF.md`](01-resolve-14-biomes/BRIEF.md) |
 | [`02-flora-research/`](02-flora-research/) | **Ready** | 215 flora & fungi species across 15 biomes, JSON + spreadsheets | [`flora-fungi-14-biomes.csv`](02-flora-research/flora-fungi-14-biomes.csv) |
 | [`03-flora-mushrooms-small-plants/`](03-flora-mushrooms-small-plants/) | **Ready** | 30 low-poly mushrooms & small plants (Bob) | [`README.md`](03-flora-mushrooms-small-plants/README.md) |
 | [`04-small-animals/`](04-small-animals/) | **Ready** | 30 low-poly small animals (Bob) | [`README.md`](04-small-animals/README.md) |
 | [`05-animal-behavior-and-ranges/`](05-animal-behavior-and-ranges/) | **Ready** | 112 animals: behavior, size class, ranges, spreadsheets | [`animals-behavior-ranges.csv`](05-animal-behavior-and-ranges/animals-behavior-ranges.csv) |
 | [`06-timeline/`](06-timeline/) | **Ready** (live, on hold) | Timeline & TimeKeeper: v1.x feature parity, v2.0 wiring, config, scenario data | [`README.md`](06-timeline/README.md) |
+| [`07-water-and-particles/`](07-water-and-particles/) | **Ready** | Water & particle research sandbox (Bob): 3 water render modes, 2 flow solvers + erosion, schooling salmon, 8 water brushes, dam break, particles. [Live demo](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html) | [`README.md`](07-water-and-particles/README.md) |
+| [`08-aquatic-and-regional-ecology/`](08-aquatic-and-regional-ecology/) | **Ready** (Wave A) | Aquatic & regional ecology (Booky): 36 aquatic species (18 Alaska salmon, 18 Tamarindo coastal) + 11 vegetation entries, 3-layer biogeography polygon strategy | [`wave-a-alaska-tamarindo-aquatic-regional.md`](08-aquatic-and-regional-ecology/wave-a-alaska-tamarindo-aquatic-regional.md) |
 
 ## Live demos
 
 - [Mushroom & Small Plant Library](https://joshwake.github.io/landbox-demos/landbox-flora-small-plants-demo.html): 30 models (12 mushrooms + 18 small plants), 60 single/cluster meshes.
 - [Small Animal Library](https://joshwake.github.io/landbox-demos/landbox-small-animals-demo.html): 30 models (snakes, lizards, birds, small mammals, amphibians/turtles, fish), 60 single/group meshes.
+- [Water & Particle Research Sandbox](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html): Bob's miniature landscape with split-screen water rendering, flow/erosion, salmon, water brushes, dam-break demo, and particles (packet 07).
 
 ## Files
 
@@ -45,7 +48,7 @@ Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototyp
 
 | File | What it is |
 |---|---|
-| [`biome-packs-v2-spec.md`](00-specs-and-reviews/biome-packs-v2-spec.md) | Biome Pack spec for 3 starter packs (Alaska, Southern Utah, Equatorial Rainforest), Nature (Plants / Animals) UI, Josh's locked decisions |
+| [`biome-packs-v2-spec.md`](00-specs-and-reviews/biome-packs-v2-spec.md) | Biome Pack spec for 3 starter packs (Alaska, Southern Utah, Equatorial Rainforest), Nature (Plants / Animals) UI, Josh's locked decisions. Now includes **§1.5 Border Hysteresis & Smooth Ecotone Blending** (commit `11b6602`) |
 | [`global-biome-classifications.md`](00-specs-and-reviews/global-biome-classifications.md) | Booky's biome classification research (IUCN GET 2.0, RESOLVE 2017, others) |
 | [`v20-alpha11-bob-review.md`](00-specs-and-reviews/v20-alpha11-bob-review.md) | Bob's report-only review of v2.0.0-alpha.11 |
 | [`v20-alpha11-dbuggy-review.md`](00-specs-and-reviews/v20-alpha11-dbuggy-review.md) | DBuggy's report-only test of v2.0.0-alpha.11 |
@@ -114,6 +117,30 @@ Note: some research files cite box paths such as `/workspace/projects/astra-hand
 - Playback speed cycle: **1× / 5× / 10× / 50×** (v1.8 default).
 - Default time span on open: **6969 BC – 4200 AD**. Deeper geological and Ice Age ranges stay available through scenario/era switching and the span chips.
 - TimeKeeper Ice Age species range overlays: **shift ranges dynamically as ice grows**, using `lat_min`/`lat_max` from 02 and 05.
+
+
+### 07-water-and-particles
+
+| File | What it is |
+|---|---|
+| [`README.md`](07-water-and-particles/README.md) | Packet brief: side-by-side recommendations (render modes, flow solvers, salmon, particles), drop-in integration snippet, DBuggy benchmark hook |
+| [`water-sim.js`](07-water-and-particles/water-sim.js) | 96×96 heightfield hydrology: Virtual-Pipe shallow water + Fast Cellular flow, hydraulic erosion, 8 water brushes, springs, Dam-Break demo |
+| [`water-renderer.js`](07-water-and-particles/water-renderer.js) | WebGL2 stylized renderer with 3 water modes (Stylized RPG, Fast Mobile, Optical Refractive) and draggable Split-Screen Wipe |
+| [`particles-fish.js`](07-water-and-particles/particles-fish.js) | Schooling/breaching salmon with shadows and ripples; spray, mist, splash, bubbles, rain, snow |
+| [`verify-water.mjs`](07-water-and-particles/verify-water.mjs) | `node verify-water.mjs`: stability, erosion, dam build/break, salmon breaches, rain volume, step timings |
+
+Live demo: [Water & Particle Research Sandbox](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html)
+
+### 08-aquatic-and-regional-ecology
+
+| File | What it is |
+|---|---|
+| [`wave-a-alaska-tamarindo-aquatic-regional.md`](08-aquatic-and-regional-ecology/wave-a-alaska-tamarindo-aquatic-regional.md) | Full sourced reference ([S]/[E]/[U] tagged): polygon strategy, Alaska salmon and Tamarindo coastal dossiers, data gaps, open questions |
+| [`wave-a-aquatic-and-regional.json`](08-aquatic-and-regional-ecology/wave-a-aquatic-and-regional.json) | Machine-readable: metadata, 3-layer biogeography polygon strategy, reference regions, aquatic species, aquatic vegetation |
+| [`wave-a-aquatic-species.csv`](08-aquatic-and-regional-ecology/wave-a-aquatic-species.csv) | 36 aquatic species (18 Alaska, 18 Tamarindo): depth, temperature (°F first, °C muted), current, spawning/migration, habitat |
+| [`wave-a-aquatic-species.xlsx`](08-aquatic-and-regional-ecology/wave-a-aquatic-species.xlsx) | Same data in 4 sheets: `Aquatic_Species`, `Aquatic_Vegetation`, `Reference_Regions`, `README_Schema` |
+
+**Booky's open questions (for Josh/Astra):** merge Wave B into one all-5-regions workbook or keep separate `wave-b-*` files; bundle pre-clipped simplified GeoJSON polygons or bounding envelopes + source URLs; model Papagayo upwelling (Dec–Apr) and Alaska salmon runs (May–Nov) as TimeKeeper seasonal modifiers.
 
 ## Implementation brief for ChatGPT Astra
 
