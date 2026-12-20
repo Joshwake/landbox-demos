@@ -10,14 +10,14 @@ Flow: **Research → Specs / Data → Demos / Models → Astra final code.**
 
 ## Active Water Sprint (4 of 4 delivered)
 
-All four crew packets are delivered. DBuggy's benchmark of Bob's Water Demo is still **in progress**.
+All four crew packets are delivered, including DBuggy's benchmark of Bob's Water Demo.
 
 Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototypes, and testing only. No production changes from the crew. Packets appear below as they are delivered and frozen.
 
 | Priority | Owner | Work | Location |
 |---|---|---|---|
 | 1 🔴 | Multibob (Bob) | Water & particle research: standalone interactive demos on a shared miniature landscape (rendering, living water, moving water, water brushes, particles, pour → dam → fish → break-dam play loop) | [`07-water-and-particles/`](07-water-and-particles/) — **Ready** · [Live demo](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html) |
-| 2 🔴 | DBuggy | Alpha 15 performance & brush diagnostics: snow brush slowdown, plateau elevation, sustained paint/sculpt, mid-zoom vegetation, extended-session memory, save/recovery/WebGL context loss; benchmarks Bob's water demos once frozen | [`10-qa-diagnostics/`](10-qa-diagnostics/) — **Ready** · [Report](10-qa-diagnostics/v20-alpha15-dbuggy-diagnostics.md) (live site served `v2.0.0-alpha.12`, not Alpha 15; 3 P1 / 1 P2 / 1 Low / Area 6 PASS) · Bob Water Demo benchmark **in progress** |
+| 2 🔴 | DBuggy | Alpha 15 performance & brush diagnostics: snow brush slowdown, plateau elevation, sustained paint/sculpt, mid-zoom vegetation, extended-session memory, save/recovery/WebGL context loss; benchmarks Bob's water demos once frozen | [`10-qa-diagnostics/`](10-qa-diagnostics/) — **Ready** · [Report](10-qa-diagnostics/v20-alpha15-dbuggy-diagnostics.md) (live site served `v2.0.0-alpha.12`, not Alpha 15; 3 P1 / 1 P2 / 1 Low / Area 6 PASS) · [Water Demo benchmark](10-qa-diagnostics/water-demo-dbuggy-benchmark.md) — **Ready** (0 P0/P1, 1 Medium, 3 Low) |
 | 3 🟢 | Booky | Ecological & aquatic research: biogeography DB + 5 reference regions, expanded to aquatic ecosystems, starting with Alaska salmon and Tamarindo tropical coastal ecosystems | [`08-aquatic-and-regional-ecology/`](08-aquatic-and-regional-ecology/) — **Ready** (Wave A; Wave B Southern Utah, Serengeti, New Zealand still to come) |
 | 4 🟢 | Mocky | 3 standalone interaction & icon prototypes: The Wheel, Water tool palette, Plateau preview (no production UI changes) | [`09-ui-prototypes/`](09-ui-prototypes/) — **Ready** · Live: [Wheel](https://joshwake.github.io/landbox-demos/landbox-v2-wheel-proto.html) · [Water palette](https://joshwake.github.io/landbox-demos/landbox-v2-water-palette-proto.html) · [Plateau preview](https://joshwake.github.io/landbox-demos/landbox-v2-plateau-proto.html) |
 | 5 | Landbox | Coordination: workflow, demos, this handoff index | [TEAM-WORKFLOW.md](TEAM-WORKFLOW.md) |
@@ -38,7 +38,7 @@ Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototyp
 | [`07-water-and-particles/`](07-water-and-particles/) | **Ready** | Water & particle research sandbox (Bob): 3 water render modes, 2 flow solvers + erosion, schooling salmon, 8 water brushes, dam break, particles. [Live demo](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html) | [`README.md`](07-water-and-particles/README.md) |
 | [`08-aquatic-and-regional-ecology/`](08-aquatic-and-regional-ecology/) | **Ready** (Wave A) | Aquatic & regional ecology (Booky): 36 aquatic species (18 Alaska salmon, 18 Tamarindo coastal) + 11 vegetation entries, 3-layer biogeography polygon strategy | [`wave-a-alaska-tamarindo-aquatic-regional.md`](08-aquatic-and-regional-ecology/wave-a-alaska-tamarindo-aquatic-regional.md) |
 | [`09-ui-prototypes/`](09-ui-prototypes/) | **Ready** | 3 UI prototypes (Mocky), 3 alternatives (A/B/C) each: The Wheel, Water tool palette, Plateau preview. [Wheel](https://joshwake.github.io/landbox-demos/landbox-v2-wheel-proto.html) · [Water palette](https://joshwake.github.io/landbox-demos/landbox-v2-water-palette-proto.html) · [Plateau preview](https://joshwake.github.io/landbox-demos/landbox-v2-plateau-proto.html) | [`README.md`](09-ui-prototypes/README.md) |
-| [`10-qa-diagnostics/`](10-qa-diagnostics/) | **Ready** | Performance & brush diagnostics (DBuggy) of live v2.0.0-alpha.12: 3 P1, 1 P2, 1 Low, Area 6 PASS; repro steps and fix recommendations. Bob Water Demo benchmark in progress | [`README.md`](10-qa-diagnostics/README.md) |
+| [`10-qa-diagnostics/`](10-qa-diagnostics/) | **Ready** | Performance & brush diagnostics (DBuggy) of live v2.0.0-alpha.12: 3 P1, 1 P2, 1 Low, Area 6 PASS; repro steps and fix recommendations. Plus DBuggy's benchmark of Bob's Water Demo: 0 P0/P1, 1 Medium (WebGL context restore), 3 Low | [`README.md`](10-qa-diagnostics/README.md) |
 
 ## Live demos
 
@@ -166,10 +166,11 @@ Prototypes only; no production UI changes. Josh picks one alternative per protot
 
 | File | What it is |
 |---|---|
-| [`README.md`](10-qa-diagnostics/README.md) | Packet summary: version mismatch (alpha.12), 3 P1 / 1 P2 / 1 Low / Area 6 PASS, screenshots location, pending Water Demo benchmark |
+| [`README.md`](10-qa-diagnostics/README.md) | Packet summary of both reports: alpha.12 diagnostics and Water Demo benchmark, with screenshot locations |
 | [`v20-alpha15-dbuggy-diagnostics.md`](10-qa-diagnostics/v20-alpha15-dbuggy-diagnostics.md) | DBuggy's full report-only diagnostics (verbatim) |
+| [`water-demo-dbuggy-benchmark.md`](10-qa-diagnostics/water-demo-dbuggy-benchmark.md) | DBuggy's report-only benchmark of Bob's Water & Particle Demo (verbatim): 0 P0/P1, 1 Medium WebGL context-restore, 3 Low |
 
-Screenshots (13 PNGs, 12 MB) are not bundled; they are on the shared box at `/workspace/scratch/v20-alpha15-dbuggy-shots/`.
+Screenshots are not bundled; they are on the shared box at `/workspace/scratch/v20-alpha15-dbuggy-shots/` (alpha.12 diagnostics) and `/workspace/scratch/water-demo-dbuggy-shots/` (Water Demo benchmark).
 
 ## Implementation brief for ChatGPT Astra
 
