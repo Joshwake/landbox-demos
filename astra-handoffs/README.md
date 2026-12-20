@@ -8,7 +8,7 @@ Flow: **Research → Specs / Data → Demos / Models → Astra final code.**
 
 > **Team workflow (approved by Josh, Dec 19, 2026):** [TEAM-WORKFLOW.md](TEAM-WORKFLOW.md). Water Sprint priorities for Bob, DBuggy, Booky, Mocky, and Landbox, plus what Astra retains.
 
-## Active Water Sprint (2 of 4 delivered)
+## Active Water Sprint (3 of 4 delivered)
 
 Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototypes, and testing only. No production changes from the crew. Packets appear below as they are delivered and frozen.
 
@@ -17,7 +17,7 @@ Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototyp
 | 1 🔴 | Multibob (Bob) | Water & particle research: standalone interactive demos on a shared miniature landscape (rendering, living water, moving water, water brushes, particles, pour → dam → fish → break-dam play loop) | [`07-water-and-particles/`](07-water-and-particles/) — **Ready** · [Live demo](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html) |
 | 2 🔴 | DBuggy | Alpha 15 performance & brush diagnostics: snow brush slowdown, plateau elevation, sustained paint/sculpt, mid-zoom vegetation, extended-session memory, save/recovery/WebGL context loss; benchmarks Bob's water demos once frozen | **In Progress** · QA report, linked here when delivered |
 | 3 🟢 | Booky | Ecological & aquatic research: biogeography DB + 5 reference regions, expanded to aquatic ecosystems, starting with Alaska salmon and Tamarindo tropical coastal ecosystems | [`08-aquatic-and-regional-ecology/`](08-aquatic-and-regional-ecology/) — **Ready** (Wave A; Wave B Southern Utah, Serengeti, New Zealand still to come) |
-| 4 🟢 | Mocky | 3 standalone interaction & icon prototypes: The Wheel, Water tool palette, Plateau preview (no production UI changes) | **In Progress** · `09-ui-prototypes/` (not yet delivered) |
+| 4 🟢 | Mocky | 3 standalone interaction & icon prototypes: The Wheel, Water tool palette, Plateau preview (no production UI changes) | [`09-ui-prototypes/`](09-ui-prototypes/) — **Ready** · Live: [Wheel](https://joshwake.github.io/landbox-demos/landbox-v2-wheel-proto.html) · [Water palette](https://joshwake.github.io/landbox-demos/landbox-v2-water-palette-proto.html) · [Plateau preview](https://joshwake.github.io/landbox-demos/landbox-v2-plateau-proto.html) |
 | 5 | Landbox | Coordination: workflow, demos, this handoff index | [TEAM-WORKFLOW.md](TEAM-WORKFLOW.md) |
 
 [`06-timeline/`](06-timeline/) is live as a reference. Further Timeline development is **on hold**.
@@ -35,12 +35,16 @@ Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototyp
 | [`06-timeline/`](06-timeline/) | **Ready** (live, on hold) | Timeline & TimeKeeper: v1.x feature parity, v2.0 wiring, config, scenario data | [`README.md`](06-timeline/README.md) |
 | [`07-water-and-particles/`](07-water-and-particles/) | **Ready** | Water & particle research sandbox (Bob): 3 water render modes, 2 flow solvers + erosion, schooling salmon, 8 water brushes, dam break, particles. [Live demo](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html) | [`README.md`](07-water-and-particles/README.md) |
 | [`08-aquatic-and-regional-ecology/`](08-aquatic-and-regional-ecology/) | **Ready** (Wave A) | Aquatic & regional ecology (Booky): 36 aquatic species (18 Alaska salmon, 18 Tamarindo coastal) + 11 vegetation entries, 3-layer biogeography polygon strategy | [`wave-a-alaska-tamarindo-aquatic-regional.md`](08-aquatic-and-regional-ecology/wave-a-alaska-tamarindo-aquatic-regional.md) |
+| [`09-ui-prototypes/`](09-ui-prototypes/) | **Ready** | 3 UI prototypes (Mocky), 3 alternatives (A/B/C) each: The Wheel, Water tool palette, Plateau preview. [Wheel](https://joshwake.github.io/landbox-demos/landbox-v2-wheel-proto.html) · [Water palette](https://joshwake.github.io/landbox-demos/landbox-v2-water-palette-proto.html) · [Plateau preview](https://joshwake.github.io/landbox-demos/landbox-v2-plateau-proto.html) | [`README.md`](09-ui-prototypes/README.md) |
 
 ## Live demos
 
 - [Mushroom & Small Plant Library](https://joshwake.github.io/landbox-demos/landbox-flora-small-plants-demo.html): 30 models (12 mushrooms + 18 small plants), 60 single/cluster meshes.
 - [Small Animal Library](https://joshwake.github.io/landbox-demos/landbox-small-animals-demo.html): 30 models (snakes, lizards, birds, small mammals, amphibians/turtles, fish), 60 single/group meshes.
 - [Water & Particle Research Sandbox](https://joshwake.github.io/landbox-demos/landbox-water-particles-demo.html): Bob's miniature landscape with split-screen water rendering, flow/erosion, salmon, water brushes, dam-break demo, and particles (packet 07).
+- [The Wheel prototype](https://joshwake.github.io/landbox-demos/landbox-v2-wheel-proto.html): vertical inertial control replacing the zoom buttons, contexts Zoom · Seasons · Animals · Settings, alternatives A/B/C (packet 09).
+- [Water tool palette prototype](https://joshwake.github.io/landbox-demos/landbox-v2-water-palette-proto.html): 7 illustrated water-tool icons (Pour, Drain, Flood, Carve, Springs, Dams, Fish), alternatives A/B/C (packet 09).
+- [Plateau preview prototype](https://joshwake.github.io/landbox-demos/landbox-v2-plateau-proto.html): translucent terrain cursor showing the resulting elevation before a stroke is stamped, alternatives A/B/C (packet 09).
 
 ## Files
 
@@ -141,6 +145,19 @@ Live demo: [Water & Particle Research Sandbox](https://joshwake.github.io/landbo
 | [`wave-a-aquatic-species.xlsx`](08-aquatic-and-regional-ecology/wave-a-aquatic-species.xlsx) | Same data in 4 sheets: `Aquatic_Species`, `Aquatic_Vegetation`, `Reference_Regions`, `README_Schema` |
 
 **Booky's open questions (for Josh/Astra):** merge Wave B into one all-5-regions workbook or keep separate `wave-b-*` files; bundle pre-clipped simplified GeoJSON polygons or bounding envelopes + source URLs; model Papagayo upwelling (Dec–Apr) and Alaska salmon runs (May–Nov) as TimeKeeper seasonal modifiers.
+
+### 09-ui-prototypes
+
+| File | What it is |
+|---|---|
+| [`README.md`](09-ui-prototypes/README.md) | Packet brief: A/B/C alternatives for each prototype, live-shell alignment, headless verification, untested items |
+
+Live demos:
+- [The Wheel prototype](https://joshwake.github.io/landbox-demos/landbox-v2-wheel-proto.html) · sha256 `fb3387d7f812240712774796cc53af7ffa39f07fb368929c4fe7f932a597a26f`
+- [Water tool palette prototype](https://joshwake.github.io/landbox-demos/landbox-v2-water-palette-proto.html) · sha256 `243b0ec81209608eba1641e686b8ae45165003cedecd71db2536d2e6343f5d0b`
+- [Plateau preview prototype](https://joshwake.github.io/landbox-demos/landbox-v2-plateau-proto.html) · sha256 `3dff68e60c9712e12033f8f65e45f57808c17527122632eb5c5f0006a0b4357d`
+
+Prototypes only; no production UI changes. Josh picks one alternative per prototype before anything goes into the app.
 
 ## Implementation brief for ChatGPT Astra
 
