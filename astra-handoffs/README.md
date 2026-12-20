@@ -16,6 +16,7 @@ Flow: **Research → Specs / Data → Demos / Models → Astra final code.**
 | [`03-flora-mushrooms-small-plants/`](03-flora-mushrooms-small-plants/) | **Ready** | 30 low-poly mushrooms & small plants (Bob) | [`README.md`](03-flora-mushrooms-small-plants/README.md) |
 | [`04-small-animals/`](04-small-animals/) | **Ready** | 30 low-poly small animals (Bob) | [`README.md`](04-small-animals/README.md) |
 | [`05-animal-behavior-and-ranges/`](05-animal-behavior-and-ranges/) | **Ready** | 112 animals: behavior, size class, ranges, spreadsheets | [`animals-behavior-ranges.csv`](05-animal-behavior-and-ranges/animals-behavior-ranges.csv) |
+| [`06-timeline/`](06-timeline/) | **Ready** | Timeline & TimeKeeper: v1.x feature parity, v2.0 wiring, config, scenario data | [`README.md`](06-timeline/README.md) |
 
 ## Live demos
 
@@ -84,6 +85,20 @@ Note: `cap_diameter_cm` is blank on the 171 non-fungi rows. That is expected; it
 
 Note: some research files cite box paths such as `/workspace/projects/astra-handoffs/04-animal-behavior-and-ranges/`. In this bundle that folder is `05-animal-behavior-and-ranges/`, and `02-flora-research/` here holds the same files.
 
+### 06-timeline
+
+| File | What it is |
+|---|---|
+| [`README.md`](06-timeline/README.md) | Quick-start brief: Phase A Timeline MVP vs Phase B TimeKeeper, locked decisions, locked rules |
+| [`timeline-v2-spec.md`](06-timeline/timeline-v2-spec.md) | Full spec: 36-row v1.x parity checklist with sources, v2.0 placement, time model and speeds, world hooks, state and performance guardrails |
+| [`timeline-schema.json`](06-timeline/timeline-schema.json) | Default config: speeds, spans, epoch markers, event types, snapshot format, TimeKeeper ice parameters |
+| [`timeline-scenario-data.json`](06-timeline/timeline-scenario-data.json) | Scenario curves and events copied verbatim from v1.8 (Realistic Earth: 48 events; Fun Earth: 35 events) |
+
+**Josh's locked Timeline defaults (Dec 19, 2026):**
+- Playback speed cycle: **1× / 5× / 10× / 50×** (v1.8 default).
+- Default time span on open: **6969 BC – 4200 AD**. Deeper geological and Ice Age ranges stay available through scenario/era switching and the span chips.
+- TimeKeeper Ice Age species range overlays: **shift ranges dynamically as ice grows**, using `lat_min`/`lat_max` from 02 and 05.
+
 ## Implementation brief for ChatGPT Astra
 
 ### Locked UX rules (Josh, Dec 19, 2026)
@@ -116,7 +131,7 @@ Josh wants to zoom out to the globe and toggle overlays showing where each plant
 
 1. **Range mask:** bounding mask (realms + latitude + biome) vs IUCN/GBIF polygons for narrow endemics.
 2. **Large raptors:** keep Bald eagle, Harpy eagle, Andean condor in Astra's `large` bucket, or move them to Bob's bird pipeline. Bob's small-animal library already includes a `bald-eagle` model.
-3. **TimeKeeper Ice Age:** shift `lat_min`/`lat_max` dynamically as ice expands, or use modern ranges only.
+3. **TimeKeeper Ice Age:** ~~shift or modern ranges only~~ **Locked (Josh, Dec 19, 2026):** shift `lat_min`/`lat_max` dynamically as ice grows. See [`06-timeline/`](06-timeline/).
 
 Other open research questions from Booky (flora): reserve Tier 2 tray slots for mushrooms vs a moisture-triggered scatter layer; exaggerate tiny fungi or keep micro-clumps; continent sub-packs inside broad biomes.
 
