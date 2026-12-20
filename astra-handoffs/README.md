@@ -6,6 +6,22 @@ Landbox v2.0 is the new base. Final coding goes to ChatGPT Astra after research,
 
 Flow: **Research → Specs / Data → Demos / Models → Astra final code.**
 
+> **Team workflow (approved by Josh, Dec 19, 2026):** [TEAM-WORKFLOW.md](TEAM-WORKFLOW.md). Water Sprint priorities for Bob, DBuggy, Booky, Mocky, and Landbox, plus what Astra retains.
+
+## Active Water Sprint (In Progress)
+
+Approved by Josh, Dec 19, 2026 ("EXE All"). Research, standalone demos, prototypes, and testing only. No production changes from the crew. Packets appear below as they are delivered and frozen.
+
+| Priority | Owner | Work | Upcoming location |
+|---|---|---|---|
+| 1 🔴 | Multibob (Bob) | Water & particle research: standalone interactive demos on a shared miniature landscape (rendering, living water, moving water, water brushes, particles, pour → dam → fish → break-dam play loop) | `07-water-and-particles/` (not yet delivered) |
+| 2 🔴 | DBuggy | Alpha 15 performance & brush diagnostics: snow brush slowdown, plateau elevation, sustained paint/sculpt, mid-zoom vegetation, extended-session memory, save/recovery/WebGL context loss; benchmarks Bob's water demos once frozen | QA report, linked here when delivered |
+| 3 🟢 | Booky | Ecological & aquatic research: biogeography DB + 5 reference regions, expanded to aquatic ecosystems, starting with Alaska salmon and Tamarindo tropical coastal ecosystems | `08-aquatic-and-regional-ecology/` (not yet delivered) |
+| 4 🟢 | Mocky | 3 standalone interaction & icon prototypes: The Wheel, Water tool palette, Plateau preview (no production UI changes) | `09-ui-prototypes/` (not yet delivered) |
+| 5 | Landbox | Coordination: workflow, demos, this handoff index | [TEAM-WORKFLOW.md](TEAM-WORKFLOW.md) |
+
+[`06-timeline/`](06-timeline/) is live as a reference. Further Timeline development is **on hold**.
+
 ## Status
 
 | Packet | Status | What it holds | Start with |
@@ -16,7 +32,7 @@ Flow: **Research → Specs / Data → Demos / Models → Astra final code.**
 | [`03-flora-mushrooms-small-plants/`](03-flora-mushrooms-small-plants/) | **Ready** | 30 low-poly mushrooms & small plants (Bob) | [`README.md`](03-flora-mushrooms-small-plants/README.md) |
 | [`04-small-animals/`](04-small-animals/) | **Ready** | 30 low-poly small animals (Bob) | [`README.md`](04-small-animals/README.md) |
 | [`05-animal-behavior-and-ranges/`](05-animal-behavior-and-ranges/) | **Ready** | 112 animals: behavior, size class, ranges, spreadsheets | [`animals-behavior-ranges.csv`](05-animal-behavior-and-ranges/animals-behavior-ranges.csv) |
-| [`06-timeline/`](06-timeline/) | **Ready** | Timeline & TimeKeeper: v1.x feature parity, v2.0 wiring, config, scenario data | [`README.md`](06-timeline/README.md) |
+| [`06-timeline/`](06-timeline/) | **Ready** (live, on hold) | Timeline & TimeKeeper: v1.x feature parity, v2.0 wiring, config, scenario data | [`README.md`](06-timeline/README.md) |
 
 ## Live demos
 
